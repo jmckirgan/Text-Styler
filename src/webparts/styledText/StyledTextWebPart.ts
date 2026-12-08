@@ -28,13 +28,14 @@ import {
 } from './components/IStyledTextProps';
 
 
+const NEUE_HAAS_FONT =
+  '"Neue Haas Unica Pro", "Segoe UI", Arial, sans-serif';
+
+
 export interface IStyledTextWebPartProps {
   text: string;
 
-  /*
-   * Legacy property retained so existing web-part
-   * instances can migrate to the font dropdown.
-   */
+  // Retained for migration of older web part instances.
   fontFamily?: string;
 
   fontFamilyChoice: string;
@@ -82,8 +83,7 @@ export default class StyledTextWebPart extends
       React.createElement(
         StyledText,
         {
-          text:
-            this.properties.text,
+          text: this.properties.text,
 
           fontFamilyChoice:
             this.properties.fontFamilyChoice,
@@ -165,10 +165,7 @@ export default class StyledTextWebPart extends
         }
       );
 
-    ReactDom.render(
-      element,
-      this.domElement
-    );
+    ReactDom.render(element, this.domElement);
   }
 
 
@@ -182,9 +179,7 @@ export default class StyledTextWebPart extends
 
   protected onDispose(): void {
 
-    ReactDom.unmountComponentAtNode(
-      this.domElement
-    );
+    ReactDom.unmountComponentAtNode(this.domElement);
   }
 
 
@@ -206,6 +201,28 @@ export default class StyledTextWebPart extends
       newValue
     );
 
+    /*
+     * Neue Haas Unica Pro only has four genuine
+     * font weights in our bundled font files.
+     *
+     * If an unsupported weight is selected when
+     * switching to Neue Haas, use Regular (400).
+     */
+    if (propertyPath === 'fontFamilyChoice') {
+
+      const isNeueHaas: boolean =
+        newValue === NEUE_HAAS_FONT;
+
+      if (
+        isNeueHaas &&
+        ![300, 400, 500, 900].indexOf(
+          this.properties.fontWeight
+        )
+      ) {
+        this.properties.fontWeight = 400;
+      }
+    }
+
     const refreshPropertyPane: boolean =
       (
         propertyPath === 'useGradient' ||
@@ -226,82 +243,56 @@ export default class StyledTextWebPart extends
 
   private _setDefaultProperties(): void {
 
-    this.properties.text ??=
-      'Styled text';
+    this.properties.text ??= 'Styled text';
 
     this._migrateLegacyFontFamily();
 
-    this.properties.fontSize ??=
-      48;
+    this.properties.fontSize ??= 48;
+    this.properties.fontWeight ??= 700;
+    this.properties.fontColour ??= '#323130';
 
-    this.properties.fontWeight ??=
-      700;
+    this.properties.letterSpacing ??= 0;
+    this.properties.lineHeight ??= 1.2;
 
-    this.properties.fontColour ??=
-      '#323130';
+    this.properties.textAlignment ??= 'left';
+    this.properties.textTransform ??= 'none';
 
-    this.properties.letterSpacing ??=
-      0;
+    this.properties.widthMode ??= 'percentage';
+    this.properties.textWidth ??= 100;
+    this.properties.textBlockPosition ??= 'left';
 
-    this.properties.lineHeight ??=
-      1.2;
+    this.properties.useGradient ??= false;
+    this.properties.gradientStartColour ??= '#0078d4';
 
-    this.properties.textAlignment ??=
-      'left';
+    this.properties.useGradientMiddleColour ??= false;
+    this.properties.gradientMiddleColour ??= '#6b4eff';
 
-    this.properties.textTransform ??=
-      'none';
+    this.properties.gradientEndColour ??= '#6b2fa0';
+    this.properties.gradientAngle ??= 90;
 
-    this.properties.widthMode ??=
-      'percentage';
+    this.properties.useBackground ??= false;
+    this.properties.backgroundColour ??= '#FFFFFF';
+    this.properties.backgroundOpacity ??= 100;
 
-    this.properties.textWidth ??=
-      100;
+    this.properties.backgroundPaddingHorizontal ??= 8;
+    this.properties.backgroundPaddingVertical ??= 4;
+    this.properties.backgroundBorderRadius ??= 8;
 
-    this.properties.textBlockPosition ??=
-      'left';
+    this.properties.marginTop ??= 0;
+    this.properties.marginBottom ??= 16;
 
-    this.properties.useGradient ??=
-      false;
-
-    this.properties.gradientStartColour ??=
-      '#0078d4';
-
-    this.properties.useGradientMiddleColour ??=
-      false;
-
-    this.properties.gradientMiddleColour ??=
-      '#6b4eff';
-
-    this.properties.gradientEndColour ??=
-      '#6b2fa0';
-
-    this.properties.gradientAngle ??=
-      90;
-
-    this.properties.useBackground ??=
-      false;
-
-    this.properties.backgroundColour ??=
-      '#FFFFFF';
-
-    this.properties.backgroundOpacity ??=
-      100;
-
-    this.properties.backgroundPaddingHorizontal ??=
-      8;
-
-    this.properties.backgroundPaddingVertical ??=
-      4;
-
-    this.properties.backgroundBorderRadius ??=
-      8;
-
-    this.properties.marginTop ??=
-      0;
-
-    this.properties.marginBottom ??=
-      16;
+    /*
+     * Ensure existing instances using Neue Haas
+     * do not retain an unsupported font weight.
+     */
+    if (
+      this.properties.fontFamilyChoice === NEUE_HAAS_FONT &&
+      ![300, 400, 500, 900].indexOf(
+        this.properties.fontWeight
+      )
+    ) {
+      this.properties.fontWeight = 400;
+    }
   }
 
 
@@ -316,10 +307,7 @@ export default class StyledTextWebPart extends
     }
 
     const legacyFontFamily: string =
-      (
-        this.properties.fontFamily ||
-        ''
-      ).trim();
+      (this.properties.fontFamily || '').trim();
 
     if (legacyFontFamily.length === 0) {
 
@@ -350,17 +338,15 @@ export default class StyledTextWebPart extends
       return;
     }
 
-    this.properties.fontFamilyChoice =
-      'custom';
-
-    this.properties.customFontFamily =
-      legacyFontFamily;
+    this.properties.fontFamilyChoice = 'custom';
+    this.properties.customFontFamily = legacyFontFamily;
   }
 
 
   private _getStandardFontValues(): string[] {
 
     return [
+      NEUE_HAAS_FONT,
       '"Aptos", "Segoe UI", Arial, sans-serif',
       '"Aptos Display", "Segoe UI", Arial, sans-serif',
       '"Arial", sans-serif',
@@ -384,10 +370,7 @@ export default class StyledTextWebPart extends
       (value || '').trim();
 
     if (trimmedValue.length === 0) {
-
-      return (
-        'Enter a CSS colour such as #323130.'
-      );
+      return 'Enter a CSS colour such as #323130.';
     }
 
     const hexPattern: RegExp =
@@ -445,117 +428,81 @@ export default class StyledTextWebPart extends
         PropertyPaneDropdown(
           'fontFamilyChoice',
           {
-            label:
-              'Font family',
+            label: 'Font family',
 
             options: [
               {
+                key: NEUE_HAAS_FONT,
+                text: 'Neue Haas Unica Pro'
+              },
+              {
                 key:
                   '"Aptos", "Segoe UI", Arial, sans-serif',
-
-                text:
-                  'Aptos'
+                text: 'Aptos'
               },
               {
                 key:
                   '"Aptos Display", "Segoe UI", Arial, sans-serif',
-
-                text:
-                  'Aptos Display'
+                text: 'Aptos Display'
               },
               {
-                key:
-                  '"Arial", sans-serif',
-
-                text:
-                  'Arial'
+                key: '"Arial", sans-serif',
+                text: 'Arial'
               },
               {
-                key:
-                  '"Arial Black", Arial, sans-serif',
-
-                text:
-                  'Arial Black'
+                key: '"Arial Black", Arial, sans-serif',
+                text: 'Arial Black'
               },
               {
-                key:
-                  '"Courier New", Courier, monospace',
-
-                text:
-                  'Courier New'
+                key: '"Courier New", Courier, monospace',
+                text: 'Courier New'
               },
               {
-                key:
-                  '"Georgia", serif',
-
-                text:
-                  'Georgia'
+                key: '"Georgia", serif',
+                text: 'Georgia'
               },
               {
-                key:
-                  '"Segoe UI", Arial, sans-serif',
-
-                text:
-                  'Segoe UI'
+                key: '"Segoe UI", Arial, sans-serif',
+                text: 'Segoe UI'
               },
               {
-                key:
-                  '"Tahoma", Arial, sans-serif',
-
-                text:
-                  'Tahoma'
+                key: '"Tahoma", Arial, sans-serif',
+                text: 'Tahoma'
               },
               {
-                key:
-                  '"Times New Roman", Times, serif',
-
-                text:
-                  'Times New Roman'
+                key: '"Times New Roman", Times, serif',
+                text: 'Times New Roman'
               },
               {
-                key:
-                  '"Trebuchet MS", Arial, sans-serif',
-
-                text:
-                  'Trebuchet MS'
+                key: '"Trebuchet MS", Arial, sans-serif',
+                text: 'Trebuchet MS'
               },
               {
-                key:
-                  '"Verdana", Arial, sans-serif',
-
-                text:
-                  'Verdana'
+                key: '"Verdana", Arial, sans-serif',
+                text: 'Verdana'
               },
               {
-                key:
-                  'custom',
-
-                text:
-                  'Custom...'
+                key: 'custom',
+                text: 'Custom...'
               }
             ]
           }
         )
       ];
 
-    if (
-      this.properties.fontFamilyChoice ===
-      'custom'
-    ) {
+    if (this.properties.fontFamilyChoice === 'custom') {
 
       fontFields.push(
         PropertyPaneTextField(
           'customFontFamily',
           {
-            label:
-              'Custom font family',
+            label: 'Custom font family',
 
             description:
               'Enter a CSS font stack, for example ' +
               '"Montserrat", "Segoe UI", Arial, sans-serif.',
 
-            deferredValidationTime:
-              300,
+            deferredValidationTime: 300,
 
             onGetErrorMessage:
               this._getCustomFontErrorMessage.bind(this)
@@ -568,6 +515,35 @@ export default class StyledTextWebPart extends
   }
 
 
+  private _getFontWeightOptions(): {
+    key: number;
+    text: string;
+  }[] {
+
+    if (this.properties.fontFamilyChoice === NEUE_HAAS_FONT) {
+
+      return [
+        { key: 300, text: '300 - Light' },
+        { key: 400, text: '400 - Regular' },
+        { key: 500, text: '500 - Medium' },
+        { key: 900, text: '900 - Black' }
+      ];
+    }
+
+    return [
+      { key: 100, text: '100 - Thin' },
+      { key: 200, text: '200 - Extra light' },
+      { key: 300, text: '300 - Light' },
+      { key: 400, text: '400 - Regular' },
+      { key: 500, text: '500 - Medium' },
+      { key: 600, text: '600 - Semi bold' },
+      { key: 700, text: '700 - Bold' },
+      { key: 800, text: '800 - Extra bold' },
+      { key: 900, text: '900 - Black' }
+    ];
+  }
+
+
   private _getColourFields():
     IPropertyPaneField<unknown>[] {
 
@@ -577,15 +553,13 @@ export default class StyledTextWebPart extends
         PropertyPaneTextField(
           'fontColour',
           {
-            label:
-              'Text colour',
+            label: 'Text colour',
 
             description:
               'Enter a CSS colour such as ' +
               '#323130, navy or rgb(50, 49, 48).',
 
-            deferredValidationTime:
-              300,
+            deferredValidationTime: 300,
 
             onGetErrorMessage:
               this._getColourErrorMessage.bind(this)
@@ -600,11 +574,9 @@ export default class StyledTextWebPart extends
         PropertyPaneTextField(
           'gradientStartColour',
           {
-            label:
-              'Gradient start colour',
+            label: 'Gradient start colour',
 
-            deferredValidationTime:
-              300,
+            deferredValidationTime: 300,
 
             onGetErrorMessage:
               this._getColourErrorMessage.bind(this)
@@ -614,14 +586,10 @@ export default class StyledTextWebPart extends
         PropertyPaneToggle(
           'useGradientMiddleColour',
           {
-            label:
-              'Use middle colour',
+            label: 'Use middle colour',
 
-            onText:
-              'Three-colour gradient',
-
-            offText:
-              'Two-colour gradient',
+            onText: 'Three-colour gradient',
+            offText: 'Two-colour gradient',
 
             checked:
               this.properties.useGradientMiddleColour
@@ -629,23 +597,19 @@ export default class StyledTextWebPart extends
         )
       ];
 
-    if (
-      this.properties.useGradientMiddleColour
-    ) {
+    if (this.properties.useGradientMiddleColour) {
 
       gradientFields.push(
         PropertyPaneTextField(
           'gradientMiddleColour',
           {
-            label:
-              'Gradient middle colour',
+            label: 'Gradient middle colour',
 
             description:
               'This colour is positioned at the ' +
               '50% midpoint of the gradient.',
 
-            deferredValidationTime:
-              300,
+            deferredValidationTime: 300,
 
             onGetErrorMessage:
               this._getColourErrorMessage.bind(this)
@@ -658,11 +622,9 @@ export default class StyledTextWebPart extends
       PropertyPaneTextField(
         'gradientEndColour',
         {
-          label:
-            'Gradient end colour',
+          label: 'Gradient end colour',
 
-          deferredValidationTime:
-            300,
+          deferredValidationTime: 300,
 
           onGetErrorMessage:
             this._getColourErrorMessage.bind(this)
@@ -672,20 +634,12 @@ export default class StyledTextWebPart extends
       PropertyPaneSlider(
         'gradientAngle',
         {
-          label:
-            'Gradient angle',
+          label: 'Gradient angle',
 
-          min:
-            0,
-
-          max:
-            360,
-
-          step:
-            1,
-
-          showValue:
-            true
+          min: 0,
+          max: 360,
+          step: 1,
+          showValue: true
         }
       )
     );
@@ -703,52 +657,34 @@ export default class StyledTextWebPart extends
         PropertyPaneChoiceGroup(
           'widthMode',
           {
-            label:
-              'Width mode',
+            label: 'Width mode',
 
             options: [
               {
-                key:
-                  'percentage',
-
-                text:
-                  'Percentage'
+                key: 'percentage',
+                text: 'Percentage'
               },
               {
-                key:
-                  'fitContent',
-
-                text:
-                  'Fit to text'
+                key: 'fitContent',
+                text: 'Fit to text'
               }
             ]
           }
         )
       ];
 
-    if (
-      this.properties.widthMode ===
-      'percentage'
-    ) {
+    if (this.properties.widthMode === 'percentage') {
 
       widthFields.push(
         PropertyPaneSlider(
           'textWidth',
           {
-            label:
-              'Text width as a percentage',
+            label: 'Text width as a percentage',
 
-            min:
-              10,
-
-            max:
-              100,
-
-            step:
-              1,
-
-            showValue:
-              true
+            min: 10,
+            max: 100,
+            step: 1,
+            showValue: true
           }
         )
       );
@@ -767,17 +703,12 @@ export default class StyledTextWebPart extends
         PropertyPaneToggle(
           'useBackground',
           {
-            label:
-              'Use background',
+            label: 'Use background',
 
-            onText:
-              'Background enabled',
+            onText: 'Background enabled',
+            offText: 'Transparent',
 
-            offText:
-              'Transparent',
-
-            checked:
-              this.properties.useBackground
+            checked: this.properties.useBackground
           }
         )
       ];
@@ -790,14 +721,12 @@ export default class StyledTextWebPart extends
       PropertyPaneTextField(
         'backgroundColour',
         {
-          label:
-            'Background colour',
+          label: 'Background colour',
 
           description:
             'Enter a CSS colour such as #FFFFFF or navy.',
 
-          deferredValidationTime:
-            300,
+          deferredValidationTime: 300,
 
           onGetErrorMessage:
             this._getColourErrorMessage.bind(this)
@@ -807,80 +736,48 @@ export default class StyledTextWebPart extends
       PropertyPaneSlider(
         'backgroundOpacity',
         {
-          label:
-            'Background opacity',
+          label: 'Background opacity',
 
-          min:
-            0,
-
-          max:
-            100,
-
-          step:
-            1,
-
-          showValue:
-            true
+          min: 0,
+          max: 100,
+          step: 1,
+          showValue: true
         }
       ),
 
       PropertyPaneSlider(
         'backgroundPaddingHorizontal',
         {
-          label:
-            'Horizontal padding in pixels',
+          label: 'Horizontal padding in pixels',
 
-          min:
-            0,
-
-          max:
-            100,
-
-          step:
-            1,
-
-          showValue:
-            true
+          min: 0,
+          max: 100,
+          step: 1,
+          showValue: true
         }
       ),
 
       PropertyPaneSlider(
         'backgroundPaddingVertical',
         {
-          label:
-            'Vertical padding in pixels',
+          label: 'Vertical padding in pixels',
 
-          min:
-            0,
-
-          max:
-            100,
-
-          step:
-            1,
-
-          showValue:
-            true
+          min: 0,
+          max: 100,
+          step: 1,
+          showValue: true
         }
       ),
 
       PropertyPaneSlider(
         'backgroundBorderRadius',
         {
-          label:
-            'Corner radius in pixels',
+          label: 'Corner radius in pixels',
 
-          min:
-            0,
-
-          max:
-            100,
-
-          step:
-            1,
-
-          showValue:
-            true
+          min: 0,
+          max: 100,
+          step: 1,
+          showValue: true
         }
       )
     );
@@ -900,46 +797,33 @@ export default class StyledTextWebPart extends
               'Configure the text content and appearance.'
           },
 
-          displayGroupsAsAccordion:
-            true,
+          displayGroupsAsAccordion: true,
 
           groups: [
             {
-              groupName:
-                'Content',
-
-              isCollapsed:
-                false,
+              groupName: 'Content',
+              isCollapsed: false,
 
               groupFields: [
                 PropertyPaneTextField(
                   'text',
                   {
-                    label:
-                      'Text',
+                    label: 'Text',
 
                     description:
                       'Enter the text to display.',
 
-                    multiline:
-                      true,
-
-                    rows:
-                      6,
-
-                    resizable:
-                      true
+                    multiline: true,
+                    rows: 6,
+                    resizable: true
                   }
                 )
               ]
             },
 
             {
-              groupName:
-                'Font',
-
-              isCollapsed:
-                false,
+              groupName: 'Font',
+              isCollapsed: false,
 
               groupFields: [
                 ...this._getFontFields(),
@@ -947,144 +831,70 @@ export default class StyledTextWebPart extends
                 PropertyPaneSlider(
                   'fontSize',
                   {
-                    label:
-                      'Font size in pixels',
+                    label: 'Font size in pixels',
 
-                    min:
-                      8,
-
-                    max:
-                      160,
-
-                    step:
-                      1,
-
-                    showValue:
-                      true
+                    min: 8,
+                    max: 160,
+                    step: 1,
+                    showValue: true
                   }
                 ),
 
                 PropertyPaneDropdown(
                   'fontWeight',
                   {
-                    label:
-                      'Font weight',
+                    label: 'Font weight',
 
-                    options: [
-                      {
-                        key: 100,
-                        text: '100 - Thin'
-                      },
-                      {
-                        key: 200,
-                        text: '200 - Extra light'
-                      },
-                      {
-                        key: 300,
-                        text: '300 - Light'
-                      },
-                      {
-                        key: 400,
-                        text: '400 - Regular'
-                      },
-                      {
-                        key: 500,
-                        text: '500 - Medium'
-                      },
-                      {
-                        key: 600,
-                        text: '600 - Semi bold'
-                      },
-                      {
-                        key: 700,
-                        text: '700 - Bold'
-                      },
-                      {
-                        key: 800,
-                        text: '800 - Extra bold'
-                      },
-                      {
-                        key: 900,
-                        text: '900 - Black'
-                      }
-                    ]
+                    options:
+                      this._getFontWeightOptions()
                   }
                 ),
 
                 PropertyPaneSlider(
                   'letterSpacing',
                   {
-                    label:
-                      'Letter spacing in pixels',
+                    label: 'Letter spacing in pixels',
 
-                    min:
-                      -5,
-
-                    max:
-                      20,
-
-                    step:
-                      0.5,
-
-                    showValue:
-                      true
+                    min: -5,
+                    max: 20,
+                    step: 0.5,
+                    showValue: true
                   }
                 ),
 
                 PropertyPaneSlider(
                   'lineHeight',
                   {
-                    label:
-                      'Line height',
+                    label: 'Line height',
 
-                    min:
-                      0.8,
-
-                    max:
-                      3,
-
-                    step:
-                      0.1,
-
-                    showValue:
-                      true
+                    min: 0.8,
+                    max: 3,
+                    step: 0.1,
+                    showValue: true
                   }
                 ),
 
                 PropertyPaneDropdown(
                   'textTransform',
                   {
-                    label:
-                      'Text transformation',
+                    label: 'Text transformation',
 
                     options: [
                       {
-                        key:
-                          'none',
-
-                        text:
-                          'None'
+                        key: 'none',
+                        text: 'None'
                       },
                       {
-                        key:
-                          'uppercase',
-
-                        text:
-                          'Uppercase'
+                        key: 'uppercase',
+                        text: 'Uppercase'
                       },
                       {
-                        key:
-                          'lowercase',
-
-                        text:
-                          'Lowercase'
+                        key: 'lowercase',
+                        text: 'Lowercase'
                       },
                       {
-                        key:
-                          'capitalize',
-
-                        text:
-                          'Capitalise each word'
+                        key: 'capitalize',
+                        text: 'Capitalise each word'
                       }
                     ]
                   }
@@ -1093,24 +903,17 @@ export default class StyledTextWebPart extends
             },
 
             {
-              groupName:
-                'Colour',
-
-              isCollapsed:
-                false,
+              groupName: 'Colour',
+              isCollapsed: false,
 
               groupFields: [
                 PropertyPaneToggle(
                   'useGradient',
                   {
-                    label:
-                      'Use gradient',
+                    label: 'Use gradient',
 
-                    onText:
-                      'Gradient enabled',
-
-                    offText:
-                      'Plain colour',
+                    onText: 'Gradient enabled',
+                    offText: 'Plain colour',
 
                     checked:
                       this.properties.useGradient
@@ -1122,11 +925,8 @@ export default class StyledTextWebPart extends
             },
 
             {
-              groupName:
-                'Background',
-
-              isCollapsed:
-                false,
+              groupName: 'Background',
+              isCollapsed: false,
 
               groupFields: [
                 ...this._getBackgroundFields()
@@ -1134,11 +934,8 @@ export default class StyledTextWebPart extends
             },
 
             {
-              groupName:
-                'Layout',
-
-              isCollapsed:
-                false,
+              groupName: 'Layout',
+              isCollapsed: false,
 
               groupFields: [
                 ...this._getWidthFields(),
@@ -1146,16 +943,12 @@ export default class StyledTextWebPart extends
                 PropertyPaneChoiceGroup(
                   'textBlockPosition',
                   {
-                    label:
-                      'Text block position',
+                    label: 'Text block position',
 
                     options: [
                       {
-                        key:
-                          'left',
-
-                        text:
-                          'Left',
+                        key: 'left',
+                        text: 'Left',
 
                         iconProps: {
                           officeFabricIconFontName:
@@ -1163,11 +956,8 @@ export default class StyledTextWebPart extends
                         }
                       },
                       {
-                        key:
-                          'centre',
-
-                        text:
-                          'Centre',
+                        key: 'centre',
+                        text: 'Centre',
 
                         iconProps: {
                           officeFabricIconFontName:
@@ -1175,11 +965,8 @@ export default class StyledTextWebPart extends
                         }
                       },
                       {
-                        key:
-                          'right',
-
-                        text:
-                          'Right',
+                        key: 'right',
+                        text: 'Right',
 
                         iconProps: {
                           officeFabricIconFontName:
@@ -1198,11 +985,8 @@ export default class StyledTextWebPart extends
 
                     options: [
                       {
-                        key:
-                          'left',
-
-                        text:
-                          'Left',
+                        key: 'left',
+                        text: 'Left',
 
                         iconProps: {
                           officeFabricIconFontName:
@@ -1210,11 +994,8 @@ export default class StyledTextWebPart extends
                         }
                       },
                       {
-                        key:
-                          'centre',
-
-                        text:
-                          'Centre',
+                        key: 'centre',
+                        text: 'Centre',
 
                         iconProps: {
                           officeFabricIconFontName:
@@ -1222,11 +1003,8 @@ export default class StyledTextWebPart extends
                         }
                       },
                       {
-                        key:
-                          'right',
-
-                        text:
-                          'Right',
+                        key: 'right',
+                        text: 'Right',
 
                         iconProps: {
                           officeFabricIconFontName:
@@ -1240,40 +1018,24 @@ export default class StyledTextWebPart extends
                 PropertyPaneSlider(
                   'marginTop',
                   {
-                    label:
-                      'Top margin in pixels',
+                    label: 'Top margin in pixels',
 
-                    min:
-                      0,
-
-                    max:
-                      100,
-
-                    step:
-                      1,
-
-                    showValue:
-                      true
+                    min: 0,
+                    max: 100,
+                    step: 1,
+                    showValue: true
                   }
                 ),
 
                 PropertyPaneSlider(
                   'marginBottom',
                   {
-                    label:
-                      'Bottom margin in pixels',
+                    label: 'Bottom margin in pixels',
 
-                    min:
-                      0,
-
-                    max:
-                      100,
-
-                    step:
-                      1,
-
-                    showValue:
-                      true
+                    min: 0,
+                    max: 100,
+                    step: 1,
+                    showValue: true
                   }
                 )
               ]
