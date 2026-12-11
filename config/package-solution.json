@@ -3,7 +3,7 @@
   "solution": {
     "name": "styled-text-client-side-solution",
     "id": "96521a48-bd9f-43e8-8a1e-8b53695285b3",
-    "version": "1.0.0.1",
+    "version": "1.0.0.2",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "isDomainIsolated": false,

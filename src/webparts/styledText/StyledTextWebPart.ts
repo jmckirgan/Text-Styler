@@ -33,9 +33,13 @@ const NEUE_HAAS_FONT =
 
 
 export interface IStyledTextWebPartProps {
+
   text: string;
 
-  // Retained for migration of older web part instances.
+  // Automatic email and URL detection
+  autoDetectLinks: boolean;
+
+  // Legacy font property retained for migration
   fontFamily?: string;
 
   fontFamilyChoice: string;
@@ -83,7 +87,11 @@ export default class StyledTextWebPart extends
       React.createElement(
         StyledText,
         {
-          text: this.properties.text,
+          text:
+            this.properties.text,
+
+          autoDetectLinks:
+            this.properties.autoDetectLinks,
 
           fontFamilyChoice:
             this.properties.fontFamilyChoice,
@@ -165,7 +173,10 @@ export default class StyledTextWebPart extends
         }
       );
 
-    ReactDom.render(element, this.domElement);
+    ReactDom.render(
+      element,
+      this.domElement
+    );
   }
 
 
@@ -179,7 +190,9 @@ export default class StyledTextWebPart extends
 
   protected onDispose(): void {
 
-    ReactDom.unmountComponentAtNode(this.domElement);
+    ReactDom.unmountComponentAtNode(
+      this.domElement
+    );
   }
 
 
@@ -202,11 +215,11 @@ export default class StyledTextWebPart extends
     );
 
     /*
-     * Neue Haas Unica Pro only has four genuine
-     * font weights in our bundled font files.
+     * Neue Haas Unica Pro has four genuine
+     * bundled font weights.
      *
-     * If an unsupported weight is selected when
-     * switching to Neue Haas, use Regular (400).
+     * If the current weight is unsupported,
+     * switch to Regular (400).
      */
     if (propertyPath === 'fontFamilyChoice') {
 
@@ -215,9 +228,9 @@ export default class StyledTextWebPart extends
 
       if (
         isNeueHaas &&
-        ![300, 400, 500, 900].indexOf(
+        [300, 400, 500, 900].indexOf(
           this.properties.fontWeight
-        )
+        ) === -1
       ) {
         this.properties.fontWeight = 400;
       }
@@ -243,53 +256,102 @@ export default class StyledTextWebPart extends
 
   private _setDefaultProperties(): void {
 
-    this.properties.text ??= 'Styled text';
+    this.properties.text ??=
+      'Enter your text here';
+
+    /*
+     * Automatically detect email addresses
+     * and website URLs by default.
+     *
+     * Existing instances with an explicit
+     * false value remain disabled.
+     */
+    this.properties.autoDetectLinks ??=
+      true;
 
     this._migrateLegacyFontFamily();
 
-    this.properties.fontSize ??= 48;
-    this.properties.fontWeight ??= 700;
-    this.properties.fontColour ??= '#323130';
+    this.properties.fontSize ??=
+      24;
 
-    this.properties.letterSpacing ??= 0;
-    this.properties.lineHeight ??= 1.2;
+    this.properties.fontWeight ??=
+      400;
 
-    this.properties.textAlignment ??= 'left';
-    this.properties.textTransform ??= 'none';
+    this.properties.fontColour ??=
+      '#000000';
 
-    this.properties.widthMode ??= 'percentage';
-    this.properties.textWidth ??= 100;
-    this.properties.textBlockPosition ??= 'left';
+    this.properties.letterSpacing ??=
+      0;
 
-    this.properties.useGradient ??= false;
-    this.properties.gradientStartColour ??= '#0078d4';
+    this.properties.lineHeight ??=
+      1.2;
 
-    this.properties.useGradientMiddleColour ??= false;
-    this.properties.gradientMiddleColour ??= '#6b4eff';
+    this.properties.textAlignment ??=
+      'left';
 
-    this.properties.gradientEndColour ??= '#6b2fa0';
-    this.properties.gradientAngle ??= 90;
+    this.properties.textTransform ??=
+      'none';
 
-    this.properties.useBackground ??= false;
-    this.properties.backgroundColour ??= '#FFFFFF';
-    this.properties.backgroundOpacity ??= 100;
+    this.properties.widthMode ??=
+      'percentage';
 
-    this.properties.backgroundPaddingHorizontal ??= 8;
-    this.properties.backgroundPaddingVertical ??= 4;
-    this.properties.backgroundBorderRadius ??= 8;
+    this.properties.textWidth ??=
+      100;
 
-    this.properties.marginTop ??= 0;
-    this.properties.marginBottom ??= 16;
+    this.properties.textBlockPosition ??=
+      'left';
+
+    this.properties.useGradient ??=
+      false;
+
+    this.properties.gradientStartColour ??=
+      '#0078d4';
+
+    this.properties.useGradientMiddleColour ??=
+      false;
+
+    this.properties.gradientMiddleColour ??=
+      '#6b4eff';
+
+    this.properties.gradientEndColour ??=
+      '#6b2fa0';
+
+    this.properties.gradientAngle ??=
+      90;
+
+    this.properties.useBackground ??=
+      false;
+
+    this.properties.backgroundColour ??=
+      '#FFFFFF';
+
+    this.properties.backgroundOpacity ??=
+      100;
+
+    this.properties.backgroundPaddingHorizontal ??=
+      8;
+
+    this.properties.backgroundPaddingVertical ??=
+      4;
+
+    this.properties.backgroundBorderRadius ??=
+      8;
+
+    this.properties.marginTop ??=
+      0;
+
+    this.properties.marginBottom ??=
+      16;
 
     /*
-     * Ensure existing instances using Neue Haas
-     * do not retain an unsupported font weight.
+     * Ensure Neue Haas uses a genuine
+     * available font weight.
      */
     if (
       this.properties.fontFamilyChoice === NEUE_HAAS_FONT &&
-      ![300, 400, 500, 900].indexOf(
+      [300, 400, 500, 900].indexOf(
         this.properties.fontWeight
-      )
+      ) === -1
     ) {
       this.properties.fontWeight = 400;
     }
@@ -301,31 +363,35 @@ export default class StyledTextWebPart extends
     if (this.properties.fontFamilyChoice) {
 
       this.properties.customFontFamily ??=
-        '"Segoe UI", Arial, sans-serif';
+        NEUE_HAAS_FONT;
 
       return;
     }
 
     const legacyFontFamily: string =
-      (this.properties.fontFamily || '').trim();
+      (
+        this.properties.fontFamily ||
+        ''
+      ).trim();
 
     if (legacyFontFamily.length === 0) {
 
       this.properties.fontFamilyChoice =
-        '"Segoe UI", Arial, sans-serif';
+        NEUE_HAAS_FONT;
 
       this.properties.customFontFamily =
-        '"Segoe UI", Arial, sans-serif';
+        NEUE_HAAS_FONT;
 
       return;
     }
 
-    const matchingStandardFont: string | undefined =
-      this._getStandardFontValues().find(
-        (fontValue: string) =>
-          fontValue.toLowerCase() ===
-          legacyFontFamily.toLowerCase()
-      );
+    const matchingStandardFont:
+      string | undefined =
+        this._getStandardFontValues().find(
+          (fontValue: string) =>
+            fontValue.toLowerCase() ===
+            legacyFontFamily.toLowerCase()
+        );
 
     if (matchingStandardFont) {
 
@@ -338,8 +404,11 @@ export default class StyledTextWebPart extends
       return;
     }
 
-    this.properties.fontFamilyChoice = 'custom';
-    this.properties.customFontFamily = legacyFontFamily;
+    this.properties.fontFamilyChoice =
+      'custom';
+
+    this.properties.customFontFamily =
+      legacyFontFamily;
   }
 
 
@@ -490,7 +559,9 @@ export default class StyledTextWebPart extends
         )
       ];
 
-    if (this.properties.fontFamilyChoice === 'custom') {
+    if (
+      this.properties.fontFamilyChoice === 'custom'
+    ) {
 
       fontFields.push(
         PropertyPaneTextField(
@@ -520,7 +591,9 @@ export default class StyledTextWebPart extends
     text: string;
   }[] {
 
-    if (this.properties.fontFamilyChoice === NEUE_HAAS_FONT) {
+    if (
+      this.properties.fontFamilyChoice === NEUE_HAAS_FONT
+    ) {
 
       return [
         { key: 300, text: '300 - Light' },
@@ -597,7 +670,9 @@ export default class StyledTextWebPart extends
         )
       ];
 
-    if (this.properties.useGradientMiddleColour) {
+    if (
+      this.properties.useGradientMiddleColour
+    ) {
 
       gradientFields.push(
         PropertyPaneTextField(
@@ -673,7 +748,9 @@ export default class StyledTextWebPart extends
         )
       ];
 
-    if (this.properties.widthMode === 'percentage') {
+    if (
+      this.properties.widthMode === 'percentage'
+    ) {
 
       widthFields.push(
         PropertyPaneSlider(
@@ -708,7 +785,8 @@ export default class StyledTextWebPart extends
             onText: 'Background enabled',
             offText: 'Transparent',
 
-            checked: this.properties.useBackground
+            checked:
+              this.properties.useBackground
           }
         )
       ];
@@ -816,6 +894,27 @@ export default class StyledTextWebPart extends
                     multiline: true,
                     rows: 6,
                     resizable: true
+                  }
+                ),
+
+                /*
+                 * Automatic hyperlink detection.
+                 *
+                 * This is enabled by default,
+                 * but can be disabled for any
+                 * individual web-part instance.
+                 */
+                PropertyPaneToggle(
+                  'autoDetectLinks',
+                  {
+                    label:
+                      'Automatically detect links',
+
+                    onText:
+                      'Enabled',
+
+                    offText:
+                      'Disabled'
                   }
                 )
               ]

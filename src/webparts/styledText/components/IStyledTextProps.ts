@@ -21,6 +21,9 @@ export type StyledTextWidthMode =
 export interface IStyledTextProps {
   text: string;
 
+  // Automatic hyperlink detection
+  autoDetectLinks: boolean;
+
   fontFamilyChoice: string;
   customFontFamily: string;
 

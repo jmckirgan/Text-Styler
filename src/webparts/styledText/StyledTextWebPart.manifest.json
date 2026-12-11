@@ -25,8 +25,9 @@
       "officeFabricIconFontName": "FontStyleSerif",
       "properties": {
   "text": "Styled text",
-  "fontFamilyChoice": "\"Segoe UI\", Arial, sans-serif",
-  "customFontFamily": "\"Segoe UI\", Arial, sans-serif",
+  "autoDetectLinks": true,
+  "fontFamilyChoice": "\"Neue Haas Unica Pro\", \"Segoe UI\", Arial, sans-serif",
+  "customFontFamily": "\"Neue Haas Unica Pro\", \"Segoe UI\", Arial, sans-serif",
   "fontSize": 48,
   "fontWeight": 700,
   "fontColour": "#323130",
