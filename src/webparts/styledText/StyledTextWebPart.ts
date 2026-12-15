@@ -1,7 +1,10 @@
 import * as React from 'react';
 import * as ReactDom from 'react-dom';
 
-import { Version } from '@microsoft/sp-core-library';
+import {
+  DisplayMode,
+  Version
+} from '@microsoft/sp-core-library';
 
 import {
   type IPropertyPaneConfiguration,
@@ -23,25 +26,32 @@ import {
   IStyledTextProps,
   StyledTextAlignment,
   StyledTextBlockPosition,
+  StyledTextContentMode,
   StyledTextTransform,
   StyledTextWidthMode
 } from './components/IStyledTextProps';
 
-
-const NEUE_HAAS_FONT =
+import {
+  sanitizeRichTextHtml
+} from './components/RichTextSanitizer';
+const NEUE_HAAS_FONT: string =
   '"Neue Haas Unica Pro", "Segoe UI", Arial, sans-serif';
+
+const DEFAULT_RICH_HTML: string = '<p></p>';
 
 
 export interface IStyledTextWebPartProps {
 
+  // Content
   text: string;
-
-  // Automatic email and URL detection
+  contentMode: StyledTextContentMode;
+  richTextHtml: string;
   autoDetectLinks: boolean;
 
-  // Legacy font property retained for migration
+  // Legacy font property
   fontFamily?: string;
 
+  // Font
   fontFamilyChoice: string;
   customFontFamily: string;
 
@@ -55,10 +65,12 @@ export interface IStyledTextWebPartProps {
   textAlignment: StyledTextAlignment;
   textTransform: StyledTextTransform;
 
+  // Layout
   widthMode: StyledTextWidthMode;
   textWidth: number;
   textBlockPosition: StyledTextBlockPosition;
 
+  // Gradient
   useGradient: boolean;
   gradientStartColour: string;
   useGradientMiddleColour: boolean;
@@ -66,6 +78,7 @@ export interface IStyledTextWebPartProps {
   gradientEndColour: string;
   gradientAngle: number;
 
+  // Background
   useBackground: boolean;
   backgroundColour: string;
   backgroundOpacity: number;
@@ -73,6 +86,7 @@ export interface IStyledTextWebPartProps {
   backgroundPaddingVertical: number;
   backgroundBorderRadius: number;
 
+  // Spacing
   marginTop: number;
   marginBottom: number;
 }
@@ -80,6 +94,12 @@ export interface IStyledTextWebPartProps {
 
 export default class StyledTextWebPart extends
   BaseClientSideWebPart<IStyledTextWebPartProps> {
+
+  /*
+   * =====================================================
+   * RENDER
+   * =====================================================
+   */
 
   public render(): void {
 
@@ -89,6 +109,18 @@ export default class StyledTextWebPart extends
         {
           text:
             this.properties.text,
+
+          contentMode:
+            this.properties.contentMode,
+
+          richTextHtml:
+            this.properties.richTextHtml,
+
+          onRichTextChange:
+            this._onRichTextChange,
+
+          isEditable:
+            this.displayMode === DisplayMode.Edit,
 
           autoDetectLinks:
             this.properties.autoDetectLinks,
@@ -180,11 +212,17 @@ export default class StyledTextWebPart extends
   }
 
 
+  /*
+   * =====================================================
+   * INITIALISATION
+   * =====================================================
+   */
+
   protected async onInit(): Promise<void> {
 
-    this._setDefaultProperties();
-
     await super.onInit();
+
+    this._setDefaultProperties();
   }
 
 
@@ -202,6 +240,74 @@ export default class StyledTextWebPart extends
   }
 
 
+  /*
+   * =====================================================
+   * RICH TEXT CHANGE HANDLER
+   *
+   * Tiptap calls this whenever the editor content
+   * changes.
+   *
+   * The HTML is stored in the web-part properties.
+   * Plain-text content remains untouched.
+   * =====================================================
+   */
+
+  private _onRichTextChange = (
+  html: string
+): void => {
+
+  if (
+    this.displayMode !== DisplayMode.Edit ||
+    this.properties.contentMode !== 'rich'
+  ) {
+    return;
+  }
+
+  const safeHtml: string =
+    sanitizeRichTextHtml(html);
+
+  const previousHtml: string =
+    this.properties.richTextHtml || '';
+
+  if (previousHtml === safeHtml) {
+    return;
+  }
+
+  this.properties.richTextHtml =
+    safeHtml;
+
+  this.onPropertyPaneFieldChanged(
+    'richTextHtml',
+    previousHtml,
+    safeHtml
+  );
+};
+
+  /*
+   * =====================================================
+   * DISPLAY MODE CHANGES
+   *
+   * Ensures the toolbar appears when entering
+   * page edit mode and disappears in read mode.
+   * =====================================================
+   */
+
+  protected onDisplayModeChanged(
+    oldDisplayMode: DisplayMode
+  ): void {
+
+    super.onDisplayModeChanged(oldDisplayMode);
+
+    this.render();
+  }
+
+
+  /*
+   * =====================================================
+   * PROPERTY PANE CHANGES
+   * =====================================================
+   */
+
   protected onPropertyPaneFieldChanged(
     propertyPath: string,
     oldValue: unknown,
@@ -213,14 +319,64 @@ export default class StyledTextWebPart extends
       oldValue,
       newValue
     );
+/*
+ * Safely initialise an empty destination mode
+ * without overwriting previously saved content.
+ */
+if (
+  propertyPath === 'contentMode' &&
+  oldValue !== newValue
+) {
+
+  if (newValue === 'rich') {
+
+    const richHtml: string =
+      (this.properties.richTextHtml || '').trim();
+
+    const richIsEmpty: boolean =
+      richHtml.length === 0 ||
+      richHtml === '<p></p>';
+
+    const plainText: string =
+      (this.properties.text || '').trim();
+
+    if (
+      richIsEmpty &&
+      plainText.length > 0 &&
+      plainText !== 'Styled text'
+    ) {
+      this.properties.richTextHtml =
+        this._plainTextToHtml(this.properties.text);
+    }
+
+  } else if (newValue === 'plain') {
+
+    const plainText: string =
+      (this.properties.text || '').trim();
+
+    const plainIsEmpty: boolean =
+      plainText.length === 0 ||
+      plainText === 'Styled text';
+
+    const richHtml: string =
+      (this.properties.richTextHtml || '').trim();
+
+    if (
+      plainIsEmpty &&
+      richHtml.length > 0 &&
+      richHtml !== '<p></p>'
+    ) {
+      this.properties.text =
+        this._richHtmlToPlainText(richHtml);
+    }
+  }
+}
 
     /*
-     * Neue Haas Unica Pro has four genuine
+     * Neue Haas Unica Pro only has four genuine
      * bundled font weights.
-     *
-     * If the current weight is unsupported,
-     * switch to Regular (400).
      */
+
     if (propertyPath === 'fontFamilyChoice') {
 
       const isNeueHaas: boolean =
@@ -236,8 +392,13 @@ export default class StyledTextWebPart extends
       }
     }
 
+    /*
+     * Refresh conditional property-pane controls.
+     */
+
     const refreshPropertyPane: boolean =
       (
+        propertyPath === 'contentMode' ||
         propertyPath === 'useGradient' ||
         propertyPath === 'useGradientMiddleColour' ||
         propertyPath === 'fontFamilyChoice' ||
@@ -250,25 +411,42 @@ export default class StyledTextWebPart extends
       this.context.propertyPane.refresh();
     }
 
-    this.render();
+    /*
+     * Avoid unnecessarily re-rendering Tiptap
+     * while it is actively editing its own HTML.
+     */
+
+    if (propertyPath !== 'richTextHtml') {
+      this.render();
+    }
   }
 
 
+  /*
+   * =====================================================
+   * DEFAULT PROPERTIES
+   * =====================================================
+   */
+
   private _setDefaultProperties(): void {
 
+    // Content
     this.properties.text ??=
-      'Enter your text here';
+      'Styled text';
 
-    /*
-     * Automatically detect email addresses
-     * and website URLs by default.
-     *
-     * Existing instances with an explicit
-     * false value remain disabled.
-     */
+    this.properties.contentMode ??=
+      'plain';
+
+    this.properties.richTextHtml ??=
+      DEFAULT_RICH_HTML;
+this.properties.richTextHtml =
+  sanitizeRichTextHtml(
+    this.properties.richTextHtml
+  );
     this.properties.autoDetectLinks ??=
       true;
 
+    // Font
     this._migrateLegacyFontFamily();
 
     this.properties.fontSize ??=
@@ -278,7 +456,7 @@ export default class StyledTextWebPart extends
       400;
 
     this.properties.fontColour ??=
-      '#000000';
+      '#323130';
 
     this.properties.letterSpacing ??=
       0;
@@ -292,6 +470,7 @@ export default class StyledTextWebPart extends
     this.properties.textTransform ??=
       'none';
 
+    // Layout
     this.properties.widthMode ??=
       'percentage';
 
@@ -301,6 +480,7 @@ export default class StyledTextWebPart extends
     this.properties.textBlockPosition ??=
       'left';
 
+    // Gradient
     this.properties.useGradient ??=
       false;
 
@@ -319,6 +499,7 @@ export default class StyledTextWebPart extends
     this.properties.gradientAngle ??=
       90;
 
+    // Background
     this.properties.useBackground ??=
       false;
 
@@ -337,6 +518,7 @@ export default class StyledTextWebPart extends
     this.properties.backgroundBorderRadius ??=
       8;
 
+    // Spacing
     this.properties.marginTop ??=
       0;
 
@@ -345,8 +527,9 @@ export default class StyledTextWebPart extends
 
     /*
      * Ensure Neue Haas uses a genuine
-     * available font weight.
+     * bundled weight.
      */
+
     if (
       this.properties.fontFamilyChoice === NEUE_HAAS_FONT &&
       [300, 400, 500, 900].indexOf(
@@ -357,6 +540,12 @@ export default class StyledTextWebPart extends
     }
   }
 
+
+  /*
+   * =====================================================
+   * FONT MIGRATION
+   * =====================================================
+   */
 
   private _migrateLegacyFontFamily(): void {
 
@@ -431,6 +620,12 @@ export default class StyledTextWebPart extends
   }
 
 
+  /*
+   * =====================================================
+   * COLOUR VALIDATION
+   * =====================================================
+   */
+
   private _getColourErrorMessage(
     value: string
   ): string {
@@ -487,6 +682,181 @@ export default class StyledTextWebPart extends
     return '';
   }
 
+
+  /*
+   * =====================================================
+   * CONTENT FIELDS
+   * =====================================================
+   */
+/*
+ * Convert plain text into safe HTML.
+ * Preserve line breaks without interpreting
+ * user-entered HTML as markup.
+ */
+private _plainTextToHtml(text: string): string {
+
+  const escapedText: string = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  const paragraphs: string[] =
+    escapedText.split(/\r?\n/);
+
+  return paragraphs
+    .map((paragraph: string) =>
+      paragraph.trim().length > 0
+        ? `<p>${paragraph}</p>`
+        : '<p></p>'
+    )
+    .join('');
+}
+
+
+/*
+ * Convert rich HTML into readable plain text.
+ *
+ * This is used only when the destination
+ * plain-text field has no existing content.
+ */
+private _richHtmlToPlainText(html: string): string {
+
+  const container: HTMLDivElement =
+    document.createElement('div');
+
+container.innerHTML =
+  sanitizeRichTextHtml(html);
+
+  const lines: string[] = [];
+
+  const walk = (node: Node): void => {
+
+    if (node.nodeType === Node.TEXT_NODE) {
+      lines.push(node.textContent || '');
+      return;
+    }
+
+    if (node.nodeType !== Node.ELEMENT_NODE) {
+      return;
+    }
+
+    const element: Element = node as Element;
+    const tagName: string = element.tagName.toLowerCase();
+
+    if (tagName === 'br') {
+      lines.push('\n');
+      return;
+    }
+
+    if (tagName === 'li') {
+      lines.push('\n• ');
+    }
+
+    Array.prototype.forEach.call(
+      node.childNodes,
+      (child: Node) => walk(child)
+    );
+
+    if (
+      tagName === 'p' ||
+      tagName === 'div' ||
+      tagName === 'li' ||
+      tagName === 'h1' ||
+      tagName === 'h2' ||
+      tagName === 'h3'
+    ) {
+      lines.push('\n');
+    }
+  };
+
+  walk(container);
+
+  return lines
+    .join('')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+  private _getContentFields():
+    IPropertyPaneField<unknown>[] {
+
+    const fields:
+      IPropertyPaneField<unknown>[] = [
+
+        PropertyPaneChoiceGroup(
+          'contentMode',
+          {
+            label: 'Content mode',
+
+            options: [
+              {
+                key: 'plain',
+                text: 'Plain Text'
+              },
+              {
+                key: 'rich',
+                text: 'Rich Text'
+              }
+            ]
+          }
+        )
+      ];
+
+    if (this.properties.contentMode === 'rich') {
+
+      /*
+       * Rich Text editing takes place directly
+       * inside the web part on the SharePoint page.
+       *
+       * We deliberately do not show the raw HTML
+       * in the property pane.
+       */
+
+      return fields;
+    }
+
+    /*
+     * Plain Text mode retains the existing
+     * multiline text field and link detection.
+     */
+
+    fields.push(
+      PropertyPaneTextField(
+        'text',
+        {
+          label: 'Text',
+
+          description:
+            'Enter the text to display.',
+
+          multiline: true,
+          rows: 6,
+          resizable: true
+        }
+      ),
+
+      PropertyPaneToggle(
+        'autoDetectLinks',
+        {
+          label: 'Automatically detect links',
+
+          onText: 'Enabled',
+          offText: 'Disabled'
+        }
+      )
+    );
+
+    return fields;
+  }
+
+
+  /*
+   * =====================================================
+   * FONT FIELDS
+   * =====================================================
+   */
 
   private _getFontFields():
     IPropertyPaneField<unknown>[] {
@@ -559,9 +929,7 @@ export default class StyledTextWebPart extends
         )
       ];
 
-    if (
-      this.properties.fontFamilyChoice === 'custom'
-    ) {
+    if (this.properties.fontFamilyChoice === 'custom') {
 
       fontFields.push(
         PropertyPaneTextField(
@@ -570,8 +938,7 @@ export default class StyledTextWebPart extends
             label: 'Custom font family',
 
             description:
-              'Enter a CSS font stack, for example ' +
-              '"Montserrat", "Segoe UI", Arial, sans-serif.',
+              'Enter a CSS font stack.',
 
             deferredValidationTime: 300,
 
@@ -617,6 +984,12 @@ export default class StyledTextWebPart extends
   }
 
 
+  /*
+   * =====================================================
+   * GRADIENT FIELDS
+   * =====================================================
+   */
+
   private _getColourFields():
     IPropertyPaneField<unknown>[] {
 
@@ -629,8 +1002,7 @@ export default class StyledTextWebPart extends
             label: 'Text colour',
 
             description:
-              'Enter a CSS colour such as ' +
-              '#323130, navy or rgb(50, 49, 48).',
+              'Enter a CSS colour such as #323130.',
 
             deferredValidationTime: 300,
 
@@ -670,9 +1042,7 @@ export default class StyledTextWebPart extends
         )
       ];
 
-    if (
-      this.properties.useGradientMiddleColour
-    ) {
+    if (this.properties.useGradientMiddleColour) {
 
       gradientFields.push(
         PropertyPaneTextField(
@@ -681,8 +1051,7 @@ export default class StyledTextWebPart extends
             label: 'Gradient middle colour',
 
             description:
-              'This colour is positioned at the ' +
-              '50% midpoint of the gradient.',
+              'Positioned at the 50% midpoint.',
 
             deferredValidationTime: 300,
 
@@ -723,6 +1092,12 @@ export default class StyledTextWebPart extends
   }
 
 
+  /*
+   * =====================================================
+   * WIDTH FIELDS
+   * =====================================================
+   */
+
   private _getWidthFields():
     IPropertyPaneField<unknown>[] {
 
@@ -748,9 +1123,7 @@ export default class StyledTextWebPart extends
         )
       ];
 
-    if (
-      this.properties.widthMode === 'percentage'
-    ) {
+    if (this.properties.widthMode === 'percentage') {
 
       widthFields.push(
         PropertyPaneSlider(
@@ -770,6 +1143,12 @@ export default class StyledTextWebPart extends
     return widthFields;
   }
 
+
+  /*
+   * =====================================================
+   * BACKGROUND FIELDS
+   * =====================================================
+   */
 
   private _getBackgroundFields():
     IPropertyPaneField<unknown>[] {
@@ -802,7 +1181,7 @@ export default class StyledTextWebPart extends
           label: 'Background colour',
 
           description:
-            'Enter a CSS colour such as #FFFFFF or navy.',
+            'Enter a CSS colour such as #FFFFFF.',
 
           deferredValidationTime: 300,
 
@@ -864,6 +1243,12 @@ export default class StyledTextWebPart extends
   }
 
 
+  /*
+   * =====================================================
+   * PROPERTY PANE CONFIGURATION
+   * =====================================================
+   */
+
   protected getPropertyPaneConfiguration():
     IPropertyPaneConfiguration {
 
@@ -878,47 +1263,22 @@ export default class StyledTextWebPart extends
           displayGroupsAsAccordion: true,
 
           groups: [
+
+            /*
+             * CONTENT
+             */
+
             {
               groupName: 'Content',
               isCollapsed: false,
 
-              groupFields: [
-                PropertyPaneTextField(
-                  'text',
-                  {
-                    label: 'Text',
-
-                    description:
-                      'Enter the text to display.',
-
-                    multiline: true,
-                    rows: 6,
-                    resizable: true
-                  }
-                ),
-
-                /*
-                 * Automatic hyperlink detection.
-                 *
-                 * This is enabled by default,
-                 * but can be disabled for any
-                 * individual web-part instance.
-                 */
-                PropertyPaneToggle(
-                  'autoDetectLinks',
-                  {
-                    label:
-                      'Automatically detect links',
-
-                    onText:
-                      'Enabled',
-
-                    offText:
-                      'Disabled'
-                  }
-                )
-              ]
+              groupFields:
+                this._getContentFields()
             },
+
+            /*
+             * FONT
+             */
 
             {
               groupName: 'Font',
@@ -1001,6 +1361,10 @@ export default class StyledTextWebPart extends
               ]
             },
 
+            /*
+             * COLOUR
+             */
+
             {
               groupName: 'Colour',
               isCollapsed: false,
@@ -1023,14 +1387,21 @@ export default class StyledTextWebPart extends
               ]
             },
 
+            /*
+             * BACKGROUND
+             */
+
             {
               groupName: 'Background',
               isCollapsed: false,
 
-              groupFields: [
-                ...this._getBackgroundFields()
-              ]
+              groupFields:
+                this._getBackgroundFields()
             },
+
+            /*
+             * LAYOUT
+             */
 
             {
               groupName: 'Layout',

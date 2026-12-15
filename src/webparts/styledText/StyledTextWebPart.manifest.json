@@ -51,8 +51,9 @@
   "backgroundPaddingVertical": 4,
   "backgroundBorderRadius": 8,
   "marginTop": 0,
-  "marginBottom": 16
-
+  "marginBottom": 16,
+"contentMode": "plain",
+"richTextHtml": "<p></p>"
       }
     }
   ]

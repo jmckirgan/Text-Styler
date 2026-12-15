@@ -1,0 +1,439 @@
+.richTextEditor {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: inherit;
+  font-family: inherit;
+}
+
+/* =========================================
+   Formatting toolbar
+   ========================================= */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+
+  width: 100%;
+  box-sizing: border-box;
+
+  padding: 6px;
+  margin-bottom: 8px;
+
+  background-color: #f8f9fa;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+.toolbarButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 32px;
+  min-height: 32px;
+
+  padding: 5px 8px;
+
+  border: 1px solid transparent;
+  border-radius: 4px;
+
+  background-color: transparent;
+  color: #323130;
+
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+
+  cursor: pointer;
+  user-select: none;
+
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.toolbarButton:hover:not(:disabled) {
+  background-color: #e8edf3;
+  border-color: #c7d2de;
+}
+
+.toolbarButton:active:not(:disabled) {
+  background-color: #dbeafe;
+}
+
+.toolbarButton:focus-visible {
+  outline: 2px solid #0078d4;
+  outline-offset: 2px;
+}
+
+.toolbarButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.active {
+  background-color: #dbeafe;
+  border-color: #0078d4;
+  color: #004578;
+  font-weight: 700;
+}
+
+.active:hover:not(:disabled) {
+  background-color: #c7e0ff;
+}
+
+.toolbarSeparator {
+  display: inline-block;
+  width: 1px;
+  height: 24px;
+
+  margin: 0 4px;
+
+  background-color: #d1d5db;
+  flex-shrink: 0;
+}
+
+/* =========================================
+   Editor container
+   ========================================= */
+
+.editorContent {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/*
+ * Tiptap uses ProseMirror internally.
+ * :global is needed because ProseMirror
+ * creates its own DOM elements.
+ */
+
+.editorContent :global(.ProseMirror) {
+  width: 100%;
+  max-width: 100%;
+  min-height: 1em;
+
+  box-sizing: border-box;
+
+  padding: 0;
+  margin: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+.editorContent[data-editable="true"] :global(.ProseMirror) {
+  min-height: 80px;
+
+  padding: 8px;
+
+  border: 1px solid #c8c8c8;
+  border-radius: 4px;
+
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+.editorContent[data-editable="true"] :global(.ProseMirror:focus) {
+  border-color: #0078d4;
+  outline: 2px solid rgba(0, 120, 212, 0.2);
+  outline-offset: 0;
+}
+
+.editorContent[data-editable="false"] :global(.ProseMirror) {
+  min-height: 0;
+
+  padding: 0;
+  border: none;
+  outline: none;
+}
+
+/* =========================================
+   Paragraphs
+   ========================================= */
+
+.editorContent :global(.ProseMirror p) {
+  margin-top: 0;
+  margin-bottom: 0.6em;
+
+  padding: 0;
+
+  line-height: inherit;
+}
+
+.editorContent :global(.ProseMirror p:last-child) {
+  margin-bottom: 0;
+}
+
+/* =========================================
+   Headings
+   ========================================= */
+
+.editorContent :global(.ProseMirror h1),
+.editorContent :global(.ProseMirror h2),
+.editorContent :global(.ProseMirror h3) {
+  font-family: inherit;
+  line-height: 1.2;
+
+  margin-top: 0.8em;
+  margin-bottom: 0.4em;
+
+  font-weight: 700;
+}
+
+.editorContent :global(.ProseMirror h1) {
+  font-size: 2em;
+}
+
+.editorContent :global(.ProseMirror h2) {
+  font-size: 1.5em;
+}
+
+.editorContent :global(.ProseMirror h3) {
+  font-size: 1.2em;
+}
+
+/* =========================================
+   Bulleted and numbered lists
+   ========================================= */
+
+.editorContent :global(.ProseMirror ul),
+.editorContent :global(.ProseMirror ol) {
+  display: block;
+
+  margin-top: 0.35em;
+  margin-bottom: 0.75em;
+
+  padding-left: 1.75em;
+
+  list-style-position: outside;
+}
+
+.editorContent :global(.ProseMirror ul) {
+  list-style-type: disc;
+}
+
+.editorContent :global(.ProseMirror ol) {
+  list-style-type: decimal;
+}
+
+.editorContent :global(.ProseMirror li) {
+  display: list-item;
+
+  margin: 0 0 0.3em 0;
+  padding: 0;
+
+  line-height: inherit;
+
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+/*
+ * Remove additional paragraph spacing
+ * inside list items.
+ */
+
+.editorContent :global(.ProseMirror li > p) {
+  margin: 0;
+  padding: 0;
+}
+
+/*
+ * Nested lists
+ */
+
+.editorContent :global(.ProseMirror li > ul),
+.editorContent :global(.ProseMirror li > ol) {
+  margin-top: 0.3em;
+  margin-bottom: 0.3em;
+
+  padding-left: 1.5em;
+}
+
+.editorContent :global(.ProseMirror ul ul) {
+  list-style-type: circle;
+}
+
+.editorContent :global(.ProseMirror ul ul ul) {
+  list-style-type: square;
+}
+
+/* =========================================
+   Inline formatting
+   ========================================= */
+
+.editorContent :global(.ProseMirror strong),
+.editorContent :global(.ProseMirror b) {
+  font-weight: 500;
+}
+.richTextEditor.neueHaas {
+  .editorContent :global(.ProseMirror strong),
+  .editorContent :global(.ProseMirror b) {
+    font-weight: 500;
+  }
+}
+.editorContent :global(.ProseMirror em),
+.editorContent :global(.ProseMirror i) {
+  font-style: italic;
+}
+
+.editorContent :global(.ProseMirror u) {
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+}
+
+/* =========================================
+   Hyperlinks
+   ========================================= */
+
+.editorContent :global(.ProseMirror a) {
+  color: inherit;
+
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
+
+  cursor: pointer;
+}
+
+.editorContent :global(.ProseMirror a:hover) {
+  text-decoration-thickness: 2px;
+}
+
+.editorContent :global(.ProseMirror a:focus-visible) {
+  outline: 2px solid #0078d4;
+  outline-offset: 2px;
+}
+
+/* =========================================
+   Blockquotes
+   ========================================= */
+
+.editorContent :global(.ProseMirror blockquote) {
+  margin: 0.75em 0;
+  padding: 0.25em 0 0.25em 1em;
+
+  border-left: 3px solid #0078d4;
+
+  font-style: italic;
+}
+
+/* =========================================
+   Horizontal rules
+   ========================================= */
+
+.editorContent :global(.ProseMirror hr) {
+  margin: 1em 0;
+
+  border: none;
+  border-top: 1px solid currentColor;
+
+  opacity: 0.35;
+}
+
+/* =========================================
+   Code formatting
+   ========================================= */
+
+.editorContent :global(.ProseMirror code) {
+  padding: 0.1em 0.3em;
+
+  border-radius: 3px;
+
+  background-color: rgba(128, 128, 128, 0.12);
+
+  font-family: Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.editorContent :global(.ProseMirror pre) {
+  padding: 0.75em;
+  margin: 0.75em 0;
+
+  overflow-x: auto;
+
+  border-radius: 4px;
+
+  background-color: rgba(128, 128, 128, 0.12);
+}
+
+.editorContent :global(.ProseMirror pre code) {
+  padding: 0;
+  background: transparent;
+}
+
+/* =========================================
+   Text selection
+   ========================================= */
+
+.editorContent :global(.ProseMirror ::selection) {
+  background-color: rgba(0, 120, 212, 0.25);
+}
+
+/* =========================================
+   Loading state
+   ========================================= */
+
+.editorLoading {
+  padding: 12px;
+
+  color: #605e5c;
+  font-family: "Segoe UI", Arial, sans-serif;
+  font-size: 13px;
+}
+
+/* =========================================
+   Responsive toolbar
+   ========================================= */
+
+@media (max-width: 480px) {
+  .toolbar {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .toolbarButton {
+    min-width: 30px;
+    min-height: 30px;
+
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+
+  .toolbarSeparator {
+    height: 20px;
+    margin: 0 2px;
+  }
+
+  .editorContent[data-editable="true"] :global(.ProseMirror) {
+    padding: 6px;
+  }
+}

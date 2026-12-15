@@ -18,12 +18,44 @@ export type StyledTextWidthMode =
   | 'percentage'
   | 'fitContent';
 
+/*
+ * Content editing modes.
+ *
+ * Plain mode preserves the existing
+ * Styled Text functionality.
+ *
+ * Rich mode enables the Tiptap editor.
+ */
+export type StyledTextContentMode =
+  | 'plain'
+  | 'rich';
+
 export interface IStyledTextProps {
+
+  // Content
   text: string;
 
-  // Automatic hyperlink detection
+  contentMode: StyledTextContentMode;
+  richTextHtml: string;
+
+  /*
+   * Called whenever rich-text content changes.
+   * The parent web part will use this callback
+   * to persist the updated HTML.
+   */
+  onRichTextChange: (html: string) => void;
+
+  /*
+   * Determines whether the rich-text editor
+   * displays its formatting toolbar and
+   * permits editing.
+   */
+  isEditable: boolean;
+
+  // Automatic email and URL detection
   autoDetectLinks: boolean;
 
+  // Font
   fontFamilyChoice: string;
   customFontFamily: string;
 
@@ -37,10 +69,12 @@ export interface IStyledTextProps {
   textAlignment: StyledTextAlignment;
   textTransform: StyledTextTransform;
 
+  // Width and positioning
   widthMode: StyledTextWidthMode;
   textWidth: number;
   textBlockPosition: StyledTextBlockPosition;
 
+  // Text gradient
   useGradient: boolean;
   gradientStartColour: string;
 
@@ -50,6 +84,7 @@ export interface IStyledTextProps {
   gradientEndColour: string;
   gradientAngle: number;
 
+  // Background
   useBackground: boolean;
   backgroundColour: string;
   backgroundOpacity: number;
@@ -57,6 +92,7 @@ export interface IStyledTextProps {
   backgroundPaddingVertical: number;
   backgroundBorderRadius: number;
 
+  // Spacing
   marginTop: number;
   marginBottom: number;
 }

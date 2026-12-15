@@ -1,36 +1,69 @@
 import * as React from 'react';
+
 import styles from './StyledText.module.scss';
-import { IStyledTextProps } from './IStyledTextProps';
+
+import {
+  IStyledTextProps
+} from './IStyledTextProps';
+
+import RichTextEditor from './RichTextEditor';
+
+
+const NEUE_HAAS_FONT: string =
+  '"Neue Haas Unica Pro", "Segoe UI", Arial, sans-serif';
+
 
 const StyledText: React.FC<IStyledTextProps> = (
   props: IStyledTextProps
 ): React.ReactElement => {
 
+  /*
+   * =====================================================
+   * GENERAL HELPERS
+   * =====================================================
+   */
+
   const normaliseColour = (
     value: string | undefined,
     fallback: string
   ): string => {
-    const trimmedValue: string = (value || '').trim();
+
+    const trimmedValue: string =
+      (value || '').trim();
 
     return trimmedValue.length > 0
       ? trimmedValue
       : fallback;
   };
 
+
   const clampNumber = (
     value: number,
     minimum: number,
     maximum: number
   ): number => {
+
     if (!Number.isFinite(value)) {
       return minimum;
     }
 
-    return Math.min(maximum, Math.max(minimum, value));
+    return Math.min(
+      maximum,
+      Math.max(minimum, value)
+    );
   };
 
+
+  /*
+   * =====================================================
+   * FONT FAMILY
+   * =====================================================
+   */
+
   const getFontFamily = (): string => {
+
     if (props.fontFamilyChoice === 'custom') {
+
       const customFont: string =
         (props.customFontFamily || '').trim();
 
@@ -42,11 +75,20 @@ const StyledText: React.FC<IStyledTextProps> = (
       '"Segoe UI", Arial, sans-serif';
   };
 
+
+  /*
+   * =====================================================
+   * TEXT BLOCK POSITION
+   * =====================================================
+   */
+
   const getBlockMargins = (): {
     marginLeft: string;
     marginRight: string;
   } => {
+
     switch (props.textBlockPosition) {
+
       case 'centre':
         return {
           marginLeft: 'auto',
@@ -59,6 +101,7 @@ const StyledText: React.FC<IStyledTextProps> = (
           marginRight: '0'
         };
 
+      case 'left':
       default:
         return {
           marginLeft: '0',
@@ -67,10 +110,18 @@ const StyledText: React.FC<IStyledTextProps> = (
     }
   };
 
+
+  /*
+   * =====================================================
+   * BACKGROUND COLOUR CONVERSION
+   * =====================================================
+   */
+
   const convertHexToRgba = (
     colour: string,
     alpha: number
   ): string | undefined => {
+
     const hexValue: string =
       colour.replace('#', '').trim();
 
@@ -83,30 +134,64 @@ const StyledText: React.FC<IStyledTextProps> = (
     let blue: number;
 
     if (hexValue.length === 3) {
-      red = parseInt(hexValue[0] + hexValue[0], 16);
-      green = parseInt(hexValue[1] + hexValue[1], 16);
-      blue = parseInt(hexValue[2] + hexValue[2], 16);
+
+      red = parseInt(
+        hexValue.charAt(0) +
+        hexValue.charAt(0),
+        16
+      );
+
+      green = parseInt(
+        hexValue.charAt(1) +
+        hexValue.charAt(1),
+        16
+      );
+
+      blue = parseInt(
+        hexValue.charAt(2) +
+        hexValue.charAt(2),
+        16
+      );
+
     } else if (
       hexValue.length === 6 ||
       hexValue.length === 8
     ) {
-      red = parseInt(hexValue.substring(0, 2), 16);
-      green = parseInt(hexValue.substring(2, 4), 16);
-      blue = parseInt(hexValue.substring(4, 6), 16);
+
+      red = parseInt(
+        hexValue.substring(0, 2),
+        16
+      );
+
+      green = parseInt(
+        hexValue.substring(2, 4),
+        16
+      );
+
+      blue = parseInt(
+        hexValue.substring(4, 6),
+        16
+      );
+
     } else {
       return undefined;
     }
 
-    return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+    return (
+      `rgba(${red}, ${green}, ${blue}, ${alpha})`
+    );
   };
+
 
   const convertRgbToRgba = (
     colour: string,
     alpha: number
   ): string | undefined => {
-    const match: RegExpMatchArray | null = colour.match(
-      /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i
-    );
+
+    const match: RegExpMatchArray | null =
+      colour.match(
+        /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i
+      );
 
     if (!match) {
       return undefined;
@@ -121,39 +206,52 @@ const StyledText: React.FC<IStyledTextProps> = (
     const blue: number =
       clampNumber(Number(match[3]), 0, 255);
 
-    return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+    return (
+      `rgba(${red}, ${green}, ${blue}, ${alpha})`
+    );
   };
 
+
   const getBackgroundColour = (): string => {
+
     if (!props.useBackground) {
       return 'transparent';
     }
 
-    const colour: string = normaliseColour(
-      props.backgroundColour,
-      '#FFFFFF'
-    );
+    const colour: string =
+      normaliseColour(
+        props.backgroundColour,
+        '#FFFFFF'
+      );
 
-    const opacityPercentage: number = clampNumber(
-      props.backgroundOpacity,
-      0,
-      100
-    );
+    const opacityPercentage: number =
+      clampNumber(
+        props.backgroundOpacity,
+        0,
+        100
+      );
 
-    const alpha: number = opacityPercentage / 100;
+    const alpha: number =
+      opacityPercentage / 100;
 
     if (alpha === 0) {
       return 'transparent';
     }
 
     if (colour.startsWith('#')) {
-      return convertHexToRgba(colour, alpha) ||
-        'transparent';
+
+      return (
+        convertHexToRgba(colour, alpha) ||
+        'transparent'
+      );
     }
 
     if (colour.toLowerCase().startsWith('rgb')) {
-      return convertRgbToRgba(colour, alpha) ||
-        'transparent';
+
+      return (
+        convertRgbToRgba(colour, alpha) ||
+        'transparent'
+      );
     }
 
     return (
@@ -162,28 +260,48 @@ const StyledText: React.FC<IStyledTextProps> = (
     );
   };
 
-  const fontColour: string = normaliseColour(
-    props.fontColour,
-    '#323130'
-  );
 
-  const gradientStartColour: string = normaliseColour(
-    props.gradientStartColour,
-    '#0078d4'
-  );
+  /*
+   * =====================================================
+   * TEXT COLOURS
+   * =====================================================
+   */
 
-  const gradientMiddleColour: string = normaliseColour(
-    props.gradientMiddleColour,
-    '#6b4eff'
-  );
+  const fontColour: string =
+    normaliseColour(
+      props.fontColour,
+      '#323130'
+    );
 
-  const gradientEndColour: string = normaliseColour(
-    props.gradientEndColour,
-    '#6b2fa0'
-  );
+  const gradientStartColour: string =
+    normaliseColour(
+      props.gradientStartColour,
+      '#0078d4'
+    );
+
+  const gradientMiddleColour: string =
+    normaliseColour(
+      props.gradientMiddleColour,
+      '#6b4eff'
+    );
+
+  const gradientEndColour: string =
+    normaliseColour(
+      props.gradientEndColour,
+      '#6b2fa0'
+    );
+
+
+  /*
+   * =====================================================
+   * TWO- OR THREE-COLOUR GRADIENT
+   * =====================================================
+   */
 
   const getGradientBackground = (): string => {
+
     if (props.useGradientMiddleColour) {
+
       return (
         `linear-gradient(` +
         `${props.gradientAngle}deg, ` +
@@ -201,16 +319,13 @@ const StyledText: React.FC<IStyledTextProps> = (
     );
   };
 
+
   /*
-   * Automatic email and URL detection.
+   * =====================================================
+   * AUTOMATIC EMAIL AND URL DETECTION
    *
-   * Supported:
-   * - email@example.com
-   * - https://example.com
-   * - http://example.com
-   * - www.example.com
-   *
-   * No HTML injection is used.
+   * Used only in Plain Text mode.
+   * =====================================================
    */
 
   const renderTextWithLinks = (
@@ -230,22 +345,34 @@ const StyledText: React.FC<IStyledTextProps> = (
     let match: RegExpExecArray | null;
     let key: number = 0;
 
-    while ((match = linkPattern.exec(text)) !== null) {
-      const matchStart: number = match.index;
-      const matchedText: string = match[0];
+    while (
+      (match = linkPattern.exec(text)) !== null
+    ) {
+
+      const matchStart: number =
+        match.index;
+
+      const matchedText: string =
+        match[0];
 
       if (matchStart > lastIndex) {
+
         result.push(
-          text.substring(lastIndex, matchStart)
+          text.substring(
+            lastIndex,
+            matchStart
+          )
         );
       }
 
-      /*
-       * Remove punctuation commonly found after
-       * a URL at the end of a sentence.
-       */
-      let linkText: string = matchedText;
+      let linkText: string =
+        matchedText;
+
       let trailingText: string = '';
+
+      /*
+       * Remove trailing sentence punctuation.
+       */
 
       while (
         linkText.length > 0 &&
@@ -253,24 +380,27 @@ const StyledText: React.FC<IStyledTextProps> = (
           linkText.charAt(linkText.length - 1)
         )
       ) {
+
         trailingText =
           linkText.charAt(linkText.length - 1) +
           trailingText;
 
-        linkText = linkText.substring(
-          0,
-          linkText.length - 1
-        );
+        linkText =
+          linkText.substring(
+            0,
+            linkText.length - 1
+          );
       }
 
       /*
-       * Avoid including a closing parenthesis
-       * when it belongs to surrounding prose.
+       * Remove unmatched closing parentheses.
        */
+
       const countCharacter = (
         value: string,
         character: string
       ): number => {
+
         return value.split(character).length - 1;
       };
 
@@ -279,49 +409,71 @@ const StyledText: React.FC<IStyledTextProps> = (
         countCharacter(linkText, ')') >
         countCharacter(linkText, '(')
       ) {
+
         trailingText = ')' + trailingText;
-        linkText = linkText.substring(
-          0,
-          linkText.length - 1
-        );
+
+        linkText =
+          linkText.substring(
+            0,
+            linkText.length - 1
+          );
       }
 
       let href: string | undefined;
 
-      if (linkText.indexOf('@') !== -1 &&
-          !/^https?:\/\//i.test(linkText) &&
-          !/^www\./i.test(linkText)) {
+      /*
+       * Email addresses.
+       */
+
+      if (
+        linkText.indexOf('@') !== -1 &&
+        !/^https?:\/\//i.test(linkText) &&
+        !/^www\./i.test(linkText)
+      ) {
 
         href = `mailto:${linkText}`;
 
-      } else if (/^https?:\/\//i.test(linkText)) {
+      } else if (
+        /^https?:\/\//i.test(linkText)
+      ) {
 
         href = linkText;
 
-      } else if (/^www\./i.test(linkText)) {
+      } else if (
+        /^www\./i.test(linkText)
+      ) {
 
         href = `https://${linkText}`;
       }
 
       /*
-       * Verify the destination protocol.
+       * Validate allowed protocols.
        */
+
       let isSafeLink: boolean = false;
 
       if (href) {
+
         try {
-          const parsedUrl: URL = new URL(href);
+
+          const parsedUrl: URL =
+            new URL(href);
 
           isSafeLink =
             parsedUrl.protocol === 'https:' ||
             parsedUrl.protocol === 'http:' ||
             parsedUrl.protocol === 'mailto:';
+
         } catch {
+
           isSafeLink = false;
         }
       }
 
       if (isSafeLink && href) {
+
+        const isEmailLink: boolean =
+          href.toLowerCase().startsWith('mailto:');
 
         const linkStyle: React.CSSProperties = {
           color: 'inherit',
@@ -337,10 +489,10 @@ const StyledText: React.FC<IStyledTextProps> = (
             {
               key: `styled-link-${key++}`,
               href,
-              target: href.startsWith('mailto:')
+              target: isEmailLink
                 ? undefined
                 : '_blank',
-              rel: href.startsWith('mailto:')
+              rel: isEmailLink
                 ? undefined
                 : 'noopener noreferrer',
               style: linkStyle
@@ -350,6 +502,7 @@ const StyledText: React.FC<IStyledTextProps> = (
         );
 
       } else {
+
         result.push(linkText);
       }
 
@@ -357,28 +510,44 @@ const StyledText: React.FC<IStyledTextProps> = (
         result.push(trailingText);
       }
 
-      lastIndex = matchStart + matchedText.length;
+      lastIndex =
+        matchStart + matchedText.length;
     }
 
     if (lastIndex < text.length) {
-      result.push(text.substring(lastIndex));
+
+      result.push(
+        text.substring(lastIndex)
+      );
     }
 
-    return result.length > 0 ? result : text;
+    return result.length > 0
+      ? result
+      : text;
   };
 
-  const textAlign: React.CSSProperties['textAlign'] =
-    props.textAlignment === 'centre'
-      ? 'center'
-      : props.textAlignment;
 
-  const blockMargins = getBlockMargins();
+  /*
+   * =====================================================
+   * ALIGNMENT AND DIMENSIONS
+   * =====================================================
+   */
 
-  const textWidth: number = clampNumber(
-    props.textWidth,
-    10,
-    100
-  );
+  const textAlign:
+    React.CSSProperties['textAlign'] =
+      props.textAlignment === 'centre'
+        ? 'center'
+        : props.textAlignment;
+
+  const blockMargins =
+    getBlockMargins();
+
+  const textWidth: number =
+    clampNumber(
+      props.textWidth,
+      10,
+      100
+    );
 
   const horizontalPadding: number =
     props.useBackground
@@ -407,70 +576,188 @@ const StyledText: React.FC<IStyledTextProps> = (
         )
       : 0;
 
+
   /*
-   * Outer element:
-   * Background, width, padding and corners.
+   * =====================================================
+   * OUTER CONTAINER
+   *
+   * Shared by Plain Text and Rich Text modes.
+   * =====================================================
    */
+
   const outerStyle: React.CSSProperties = {
+
     width:
       props.widthMode === 'fitContent'
         ? 'fit-content'
         : `${textWidth}%`,
 
-    maxWidth: '100%',
-    boxSizing: 'border-box',
+    maxWidth:
+      '100%',
 
-    marginTop: `${props.marginTop}px`,
-    marginBottom: `${props.marginBottom}px`,
-    marginLeft: blockMargins.marginLeft,
-    marginRight: blockMargins.marginRight,
+    boxSizing:
+      'border-box',
 
-    paddingLeft: `${horizontalPadding}px`,
-    paddingRight: `${horizontalPadding}px`,
-    paddingTop: `${verticalPadding}px`,
-    paddingBottom: `${verticalPadding}px`,
+    marginTop:
+      `${props.marginTop}px`,
 
-    borderRadius: `${borderRadius}px`,
-    backgroundColor: getBackgroundColour()
+    marginBottom:
+      `${props.marginBottom}px`,
+
+    marginLeft:
+      blockMargins.marginLeft,
+
+    marginRight:
+      blockMargins.marginRight,
+
+    paddingLeft:
+      `${horizontalPadding}px`,
+
+    paddingRight:
+      `${horizontalPadding}px`,
+
+    paddingTop:
+      `${verticalPadding}px`,
+
+    paddingBottom:
+      `${verticalPadding}px`,
+
+    borderRadius:
+      `${borderRadius}px`,
+
+    backgroundColor:
+      getBackgroundColour()
   };
+
 
   /*
-   * Inner element:
-   * Typography and gradient styling.
+   * =====================================================
+   * INNER TEXT STYLING
+   *
+   * Plain Text supports gradients.
+   * Rich Text uses solid text colour.
+   * =====================================================
    */
+
   const innerTextStyle: React.CSSProperties = {
-    display: 'block',
-    fontFamily: getFontFamily(),
-    fontSize: `${props.fontSize}px`,
-    fontWeight: props.fontWeight,
-    letterSpacing: `${props.letterSpacing}px`,
-    lineHeight: props.lineHeight,
+
+    display:
+      'block',
+
+    fontFamily:
+      getFontFamily(),
+
+    fontSize:
+      `${props.fontSize}px`,
+
+    fontWeight:
+      props.fontWeight,
+
+    letterSpacing:
+      `${props.letterSpacing}px`,
+
+    lineHeight:
+      props.lineHeight,
+
     textAlign,
-    textTransform: props.textTransform,
-    whiteSpace: 'pre-wrap',
-    overflowWrap: 'break-word',
-    wordBreak: 'normal'
+
+    textTransform:
+      props.textTransform,
+
+    whiteSpace:
+      'pre-wrap',
+
+    overflowWrap:
+      'break-word',
+
+    wordBreak:
+      'normal'
   };
 
-  if (props.useGradient) {
+
+  if (
+    props.contentMode !== 'rich' &&
+    props.useGradient
+  ) {
+
     innerTextStyle.backgroundImage =
       getGradientBackground();
 
-    innerTextStyle.backgroundClip = 'text';
-    innerTextStyle.WebkitBackgroundClip = 'text';
-    innerTextStyle.color = 'transparent';
-    innerTextStyle.WebkitTextFillColor = 'transparent';
+    innerTextStyle.backgroundClip =
+      'text';
+
+    innerTextStyle.WebkitBackgroundClip =
+      'text';
+
+    innerTextStyle.color =
+      'transparent';
+
+    innerTextStyle.WebkitTextFillColor =
+      'transparent';
+
   } else {
-    innerTextStyle.backgroundImage = 'none';
-    innerTextStyle.backgroundClip = 'border-box';
-    innerTextStyle.WebkitBackgroundClip = 'border-box';
-    innerTextStyle.color = fontColour;
-    innerTextStyle.WebkitTextFillColor = fontColour;
+
+    innerTextStyle.backgroundImage =
+      'none';
+
+    innerTextStyle.backgroundClip =
+      'border-box';
+
+    innerTextStyle.WebkitBackgroundClip =
+      'border-box';
+
+    innerTextStyle.color =
+      fontColour;
+
+    innerTextStyle.WebkitTextFillColor =
+      fontColour;
   }
+
+
+  /*
+   * =====================================================
+   * CONTENT RENDERING
+   * =====================================================
+   */
 
   const displayText: string =
     props.text ||
     'Enter your text in the web part properties.';
+
+
+  const renderContent = (): React.ReactNode => {
+
+    /*
+     * RICH TEXT MODE
+     */
+
+    if (props.contentMode === 'rich') {
+
+      return (
+        <RichTextEditor
+          html={props.richTextHtml || '<p></p>'}
+          onChange={props.onRichTextChange}
+          isEditable={props.isEditable}
+          isNeueHaas={
+            props.fontFamilyChoice === NEUE_HAAS_FONT
+          }
+        />
+      );
+    }
+
+    /*
+     * PLAIN TEXT MODE
+     */
+
+    return renderTextWithLinks(displayText);
+  };
+
+
+  /*
+   * =====================================================
+   * FINAL RENDER
+   * =====================================================
+   */
 
   return (
     <div className={styles.styledTextWebPart}>
@@ -479,13 +766,14 @@ const StyledText: React.FC<IStyledTextProps> = (
           className={styles.styledText}
           style={outerStyle}
         >
-          <span style={innerTextStyle}>
-            {renderTextWithLinks(displayText)}
-          </span>
+          <div style={innerTextStyle}>
+            {renderContent()}
+          </div>
         </div>
       </div>
     </div>
   );
 };
+
 
 export default StyledText;
