@@ -210,7 +210,54 @@ const StyledText: React.FC<IStyledTextProps> = (
       `rgba(${red}, ${green}, ${blue}, ${alpha})`
     );
   };
+/*
+ * Converts a CSS colour into a value suitable
+ * for a translucent background gradient.
+ *
+ * Hex and RGB colours use RGBA.
+ * Other CSS colours use color-mix.
+ */
+const getGradientStopColour = (
+  colourValue: string,
+  fallback: string
+): string => {
 
+  const colour: string =
+    normaliseColour(colourValue, fallback);
+
+  const opacityPercentage: number =
+    clampNumber(
+      props.backgroundOpacity,
+      0,
+      100
+    );
+
+  const alpha: number =
+    opacityPercentage / 100;
+
+  if (alpha === 0) {
+    return 'transparent';
+  }
+
+  if (colour.startsWith('#')) {
+    return (
+      convertHexToRgba(colour, alpha) ||
+      'transparent'
+    );
+  }
+
+  if (colour.toLowerCase().startsWith('rgb')) {
+    return (
+      convertRgbToRgba(colour, alpha) ||
+      'transparent'
+    );
+  }
+
+  return (
+    `color-mix(in srgb, ` +
+    `${colour} ${opacityPercentage}%, transparent)`
+  );
+};
 
   const getBackgroundColour = (): string => {
 
@@ -259,6 +306,68 @@ const StyledText: React.FC<IStyledTextProps> = (
       `${colour} ${opacityPercentage}%, transparent)`
     );
   };
+/*
+ * Generate a two- or three-colour
+ * background gradient.
+ *
+ * This is independent of the text gradient.
+ */
+const getBackgroundGradient = (): string => {
+
+  if (!props.useBackground) {
+    return 'none';
+  }
+
+ if (
+  !props.backgroundType ||
+  props.backgroundType === 'solid'
+) {
+  return 'none';
+}
+
+  const startColour: string =
+    getGradientStopColour(
+      props.backgroundGradientStart,
+      '#173642'
+    );
+
+  const middleColour: string =
+    getGradientStopColour(
+      props.backgroundGradientMiddle,
+      '#0078d4'
+    );
+
+  const endColour: string =
+    getGradientStopColour(
+      props.backgroundGradientEnd,
+      '#00a6a6'
+    );
+
+  const angle: number =
+    clampNumber(
+      props.backgroundGradientAngle,
+      0,
+      360
+    );
+
+  if (props.backgroundType === 'gradient3') {
+
+    return (
+      `linear-gradient(` +
+      `${angle}deg, ` +
+      `${startColour} 0%, ` +
+      `${middleColour} 50%, ` +
+      `${endColour} 100%)`
+    );
+  }
+
+  return (
+    `linear-gradient(` +
+    `${angle}deg, ` +
+    `${startColour} 0%, ` +
+    `${endColour} 100%)`
+  );
+};
 
 
   /*
@@ -623,10 +732,20 @@ const StyledText: React.FC<IStyledTextProps> = (
       `${verticalPadding}px`,
 
     borderRadius:
-      `${borderRadius}px`,
+  `${borderRadius}px`,
 
-    backgroundColor:
-      getBackgroundColour()
+backgroundColor:
+  props.useBackground &&
+  props.backgroundType !== 'gradient2' &&
+  props.backgroundType !== 'gradient3'
+    ? getBackgroundColour()
+    : 'transparent',
+
+backgroundImage:
+  getBackgroundGradient(),
+
+backgroundRepeat:
+  'no-repeat'
   };
 
 

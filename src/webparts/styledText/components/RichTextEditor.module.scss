@@ -79,7 +79,8 @@
 .active {
   background-color: #dbeafe;
   border-color: #0078d4;
-  color: #004578;
+  color: #004578 !important;
+-webkit-text-fill-color: #004578 !important;
   font-weight: 700;
 }
 
@@ -416,6 +417,10 @@
 
 @media (max-width: 480px) {
   .toolbar {
+ 
+  color: #323130;
+  -webkit-text-fill-color: #323130;
+
     gap: 3px;
     padding: 4px;
   }
@@ -423,7 +428,8 @@
   .toolbarButton {
     min-width: 30px;
     min-height: 30px;
-
+color: #323130 !important;
+-webkit-text-fill-color: #323130 !important;
     padding: 4px 6px;
     font-size: 12px;
   }

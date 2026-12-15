@@ -53,7 +53,13 @@
   "marginTop": 0,
   "marginBottom": 16,
 "contentMode": "plain",
-"richTextHtml": "<p></p>"
+"richTextHtml": "<p></p>",
+
+"backgroundType": "solid",
+"backgroundGradientStart": "#173642",
+"backgroundGradientMiddle": "#0078d4",
+"backgroundGradientEnd": "#00a6a6",
+"backgroundGradientAngle": 90
       }
     }
   ]

@@ -25,6 +25,7 @@ import StyledText from './components/StyledText';
 import {
   IStyledTextProps,
   StyledTextAlignment,
+  StyledTextBackgroundType,
   StyledTextBlockPosition,
   StyledTextContentMode,
   StyledTextTransform,
@@ -34,6 +35,8 @@ import {
 import {
   sanitizeRichTextHtml
 } from './components/RichTextSanitizer';
+
+
 const NEUE_HAAS_FONT: string =
   '"Neue Haas Unica Pro", "Segoe UI", Arial, sans-serif';
 
@@ -70,7 +73,7 @@ export interface IStyledTextWebPartProps {
   textWidth: number;
   textBlockPosition: StyledTextBlockPosition;
 
-  // Gradient
+  // Text gradient
   useGradient: boolean;
   gradientStartColour: string;
   useGradientMiddleColour: boolean;
@@ -80,7 +83,16 @@ export interface IStyledTextWebPartProps {
 
   // Background
   useBackground: boolean;
+
+  backgroundType: StyledTextBackgroundType;
+
   backgroundColour: string;
+
+  backgroundGradientStart: string;
+  backgroundGradientMiddle: string;
+  backgroundGradientEnd: string;
+  backgroundGradientAngle: number;
+
   backgroundOpacity: number;
   backgroundPaddingHorizontal: number;
   backgroundPaddingVertical: number;
@@ -161,6 +173,7 @@ export default class StyledTextWebPart extends
           textBlockPosition:
             this.properties.textBlockPosition,
 
+          // Text gradient
           useGradient:
             this.properties.useGradient,
 
@@ -179,11 +192,27 @@ export default class StyledTextWebPart extends
           gradientAngle:
             this.properties.gradientAngle,
 
+          // Background
           useBackground:
             this.properties.useBackground,
 
+          backgroundType:
+            this.properties.backgroundType,
+
           backgroundColour:
             this.properties.backgroundColour,
+
+          backgroundGradientStart:
+            this.properties.backgroundGradientStart,
+
+          backgroundGradientMiddle:
+            this.properties.backgroundGradientMiddle,
+
+          backgroundGradientEnd:
+            this.properties.backgroundGradientEnd,
+
+          backgroundGradientAngle:
+            this.properties.backgroundGradientAngle,
 
           backgroundOpacity:
             this.properties.backgroundOpacity,
@@ -197,6 +226,7 @@ export default class StyledTextWebPart extends
           backgroundBorderRadius:
             this.properties.backgroundBorderRadius,
 
+          // Spacing
           marginTop:
             this.properties.marginTop,
 
@@ -243,52 +273,44 @@ export default class StyledTextWebPart extends
   /*
    * =====================================================
    * RICH TEXT CHANGE HANDLER
-   *
-   * Tiptap calls this whenever the editor content
-   * changes.
-   *
-   * The HTML is stored in the web-part properties.
-   * Plain-text content remains untouched.
    * =====================================================
    */
 
   private _onRichTextChange = (
-  html: string
-): void => {
+    html: string
+  ): void => {
 
-  if (
-    this.displayMode !== DisplayMode.Edit ||
-    this.properties.contentMode !== 'rich'
-  ) {
-    return;
-  }
+    if (
+      this.displayMode !== DisplayMode.Edit ||
+      this.properties.contentMode !== 'rich'
+    ) {
+      return;
+    }
 
-  const safeHtml: string =
-    sanitizeRichTextHtml(html);
+    const safeHtml: string =
+      sanitizeRichTextHtml(html);
 
-  const previousHtml: string =
-    this.properties.richTextHtml || '';
+    const previousHtml: string =
+      this.properties.richTextHtml || '';
 
-  if (previousHtml === safeHtml) {
-    return;
-  }
+    if (previousHtml === safeHtml) {
+      return;
+    }
 
-  this.properties.richTextHtml =
-    safeHtml;
+    this.properties.richTextHtml =
+      safeHtml;
 
-  this.onPropertyPaneFieldChanged(
-    'richTextHtml',
-    previousHtml,
-    safeHtml
-  );
-};
+    this.onPropertyPaneFieldChanged(
+      'richTextHtml',
+      previousHtml,
+      safeHtml
+    );
+  };
+
 
   /*
    * =====================================================
    * DISPLAY MODE CHANGES
-   *
-   * Ensures the toolbar appears when entering
-   * page edit mode and disappears in read mode.
    * =====================================================
    */
 
@@ -319,62 +341,72 @@ export default class StyledTextWebPart extends
       oldValue,
       newValue
     );
-/*
- * Safely initialise an empty destination mode
- * without overwriting previously saved content.
- */
-if (
-  propertyPath === 'contentMode' &&
-  oldValue !== newValue
-) {
-
-  if (newValue === 'rich') {
-
-    const richHtml: string =
-      (this.properties.richTextHtml || '').trim();
-
-    const richIsEmpty: boolean =
-      richHtml.length === 0 ||
-      richHtml === '<p></p>';
-
-    const plainText: string =
-      (this.properties.text || '').trim();
-
-    if (
-      richIsEmpty &&
-      plainText.length > 0 &&
-      plainText !== 'Styled text'
-    ) {
-      this.properties.richTextHtml =
-        this._plainTextToHtml(this.properties.text);
-    }
-
-  } else if (newValue === 'plain') {
-
-    const plainText: string =
-      (this.properties.text || '').trim();
-
-    const plainIsEmpty: boolean =
-      plainText.length === 0 ||
-      plainText === 'Styled text';
-
-    const richHtml: string =
-      (this.properties.richTextHtml || '').trim();
-
-    if (
-      plainIsEmpty &&
-      richHtml.length > 0 &&
-      richHtml !== '<p></p>'
-    ) {
-      this.properties.text =
-        this._richHtmlToPlainText(richHtml);
-    }
-  }
-}
 
     /*
-     * Neue Haas Unica Pro only has four genuine
-     * bundled font weights.
+     * Safely copy content into an empty destination
+     * when switching between Plain and Rich Text.
+     *
+     * Never overwrite existing destination content.
+     */
+
+    if (
+      propertyPath === 'contentMode' &&
+      oldValue !== newValue
+    ) {
+
+      if (newValue === 'rich') {
+
+        const richHtml: string =
+          (this.properties.richTextHtml || '').trim();
+
+        const richIsEmpty: boolean =
+          richHtml.length === 0 ||
+          richHtml === '<p></p>';
+
+        const plainText: string =
+          (this.properties.text || '').trim();
+
+        if (
+          richIsEmpty &&
+          plainText.length > 0 &&
+          plainText !== 'Styled text'
+        ) {
+
+          this.properties.richTextHtml =
+            sanitizeRichTextHtml(
+              this._plainTextToHtml(
+                this.properties.text
+              )
+            );
+        }
+
+      } else if (newValue === 'plain') {
+
+        const plainText: string =
+          (this.properties.text || '').trim();
+
+        const plainIsEmpty: boolean =
+          plainText.length === 0 ||
+          plainText === 'Styled text';
+
+        const richHtml: string =
+          (this.properties.richTextHtml || '').trim();
+
+        if (
+          plainIsEmpty &&
+          richHtml.length > 0 &&
+          richHtml !== '<p></p>'
+        ) {
+
+          this.properties.text =
+            this._richHtmlToPlainText(richHtml);
+        }
+      }
+    }
+
+    /*
+     * Ensure Neue Haas uses one of the
+     * four genuine bundled font weights.
      */
 
     if (propertyPath === 'fontFamilyChoice') {
@@ -403,7 +435,8 @@ if (
         propertyPath === 'useGradientMiddleColour' ||
         propertyPath === 'fontFamilyChoice' ||
         propertyPath === 'widthMode' ||
-        propertyPath === 'useBackground'
+        propertyPath === 'useBackground' ||
+        propertyPath === 'backgroundType'
       ) &&
       oldValue !== newValue;
 
@@ -412,8 +445,8 @@ if (
     }
 
     /*
-     * Avoid unnecessarily re-rendering Tiptap
-     * while it is actively editing its own HTML.
+     * Avoid unnecessary re-rendering while
+     * Tiptap is editing its own HTML.
      */
 
     if (propertyPath !== 'richTextHtml') {
@@ -439,10 +472,12 @@ if (
 
     this.properties.richTextHtml ??=
       DEFAULT_RICH_HTML;
-this.properties.richTextHtml =
-  sanitizeRichTextHtml(
-    this.properties.richTextHtml
-  );
+
+    this.properties.richTextHtml =
+      sanitizeRichTextHtml(
+        this.properties.richTextHtml
+      );
+
     this.properties.autoDetectLinks ??=
       true;
 
@@ -480,7 +515,7 @@ this.properties.richTextHtml =
     this.properties.textBlockPosition ??=
       'left';
 
-    // Gradient
+    // Text gradient
     this.properties.useGradient ??=
       false;
 
@@ -503,9 +538,30 @@ this.properties.richTextHtml =
     this.properties.useBackground ??=
       false;
 
+    /*
+     * Solid is the default for backward
+     * compatibility with existing instances.
+     */
+    this.properties.backgroundType ??=
+      'solid';
+
     this.properties.backgroundColour ??=
       '#FFFFFF';
 
+    // Background gradient defaults
+    this.properties.backgroundGradientStart ??=
+      '#173642';
+
+    this.properties.backgroundGradientMiddle ??=
+      '#0078d4';
+
+    this.properties.backgroundGradientEnd ??=
+      '#00a6a6';
+
+    this.properties.backgroundGradientAngle ??=
+      90;
+
+    // Shared background appearance
     this.properties.backgroundOpacity ??=
       100;
 
@@ -526,8 +582,8 @@ this.properties.richTextHtml =
       16;
 
     /*
-     * Ensure Neue Haas uses a genuine
-     * bundled weight.
+     * Ensure the corporate font uses an
+     * available genuine weight.
      */
 
     if (
@@ -558,10 +614,7 @@ this.properties.richTextHtml =
     }
 
     const legacyFontFamily: string =
-      (
-        this.properties.fontFamily ||
-        ''
-      ).trim();
+      (this.properties.fontFamily || '').trim();
 
     if (legacyFontFamily.length === 0) {
 
@@ -617,6 +670,101 @@ this.properties.richTextHtml =
       '"Trebuchet MS", Arial, sans-serif',
       '"Verdana", Arial, sans-serif'
     ];
+  }
+
+
+  /*
+   * =====================================================
+   * HTML CONVERSION HELPERS
+   * =====================================================
+   */
+
+  private _plainTextToHtml(
+    text: string
+  ): string {
+
+    const escapedText: string = text
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+    const paragraphs: string[] =
+      escapedText.split(/\r?\n/);
+
+    return paragraphs
+      .map(
+        (paragraph: string) =>
+          paragraph.trim().length > 0
+            ? `<p>${paragraph}</p>`
+            : '<p></p>'
+      )
+      .join('');
+  }
+
+
+  private _richHtmlToPlainText(
+    html: string
+  ): string {
+
+    const container: HTMLDivElement =
+      document.createElement('div');
+
+    container.innerHTML =
+      sanitizeRichTextHtml(html);
+
+    const lines: string[] = [];
+
+    const walk = (node: Node): void => {
+
+      if (node.nodeType === Node.TEXT_NODE) {
+        lines.push(node.textContent || '');
+        return;
+      }
+
+      if (node.nodeType !== Node.ELEMENT_NODE) {
+        return;
+      }
+
+      const element: Element =
+        node as Element;
+
+      const tagName: string =
+        element.tagName.toLowerCase();
+
+      if (tagName === 'br') {
+        lines.push('\n');
+        return;
+      }
+
+      if (tagName === 'li') {
+        lines.push('\n• ');
+      }
+
+      Array.prototype.forEach.call(
+        node.childNodes,
+        (child: Node) => walk(child)
+      );
+
+      if (
+        tagName === 'p' ||
+        tagName === 'div' ||
+        tagName === 'li' ||
+        tagName === 'h1' ||
+        tagName === 'h2' ||
+        tagName === 'h3'
+      ) {
+        lines.push('\n');
+      }
+    };
+
+    walk(container);
+
+    return lines
+      .join('')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
   }
 
 
@@ -688,96 +836,6 @@ this.properties.richTextHtml =
    * CONTENT FIELDS
    * =====================================================
    */
-/*
- * Convert plain text into safe HTML.
- * Preserve line breaks without interpreting
- * user-entered HTML as markup.
- */
-private _plainTextToHtml(text: string): string {
-
-  const escapedText: string = text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
-  const paragraphs: string[] =
-    escapedText.split(/\r?\n/);
-
-  return paragraphs
-    .map((paragraph: string) =>
-      paragraph.trim().length > 0
-        ? `<p>${paragraph}</p>`
-        : '<p></p>'
-    )
-    .join('');
-}
-
-
-/*
- * Convert rich HTML into readable plain text.
- *
- * This is used only when the destination
- * plain-text field has no existing content.
- */
-private _richHtmlToPlainText(html: string): string {
-
-  const container: HTMLDivElement =
-    document.createElement('div');
-
-container.innerHTML =
-  sanitizeRichTextHtml(html);
-
-  const lines: string[] = [];
-
-  const walk = (node: Node): void => {
-
-    if (node.nodeType === Node.TEXT_NODE) {
-      lines.push(node.textContent || '');
-      return;
-    }
-
-    if (node.nodeType !== Node.ELEMENT_NODE) {
-      return;
-    }
-
-    const element: Element = node as Element;
-    const tagName: string = element.tagName.toLowerCase();
-
-    if (tagName === 'br') {
-      lines.push('\n');
-      return;
-    }
-
-    if (tagName === 'li') {
-      lines.push('\n• ');
-    }
-
-    Array.prototype.forEach.call(
-      node.childNodes,
-      (child: Node) => walk(child)
-    );
-
-    if (
-      tagName === 'p' ||
-      tagName === 'div' ||
-      tagName === 'li' ||
-      tagName === 'h1' ||
-      tagName === 'h2' ||
-      tagName === 'h3'
-    ) {
-      lines.push('\n');
-    }
-  };
-
-  walk(container);
-
-  return lines
-    .join('')
-    .replace(/\n{3,}/g, '\n\n')
-    .trim();
-}
 
   private _getContentFields():
     IPropertyPaneField<unknown>[] {
@@ -805,22 +863,8 @@ container.innerHTML =
       ];
 
     if (this.properties.contentMode === 'rich') {
-
-      /*
-       * Rich Text editing takes place directly
-       * inside the web part on the SharePoint page.
-       *
-       * We deliberately do not show the raw HTML
-       * in the property pane.
-       */
-
       return fields;
     }
-
-    /*
-     * Plain Text mode retains the existing
-     * multiline text field and link detection.
-     */
 
     fields.push(
       PropertyPaneTextField(
@@ -986,7 +1030,7 @@ container.innerHTML =
 
   /*
    * =====================================================
-   * GRADIENT FIELDS
+   * TEXT GRADIENT FIELDS
    * =====================================================
    */
 
@@ -1170,26 +1214,149 @@ container.innerHTML =
         )
       ];
 
+    /*
+     * Hide additional controls when disabled.
+     */
+
     if (!this.properties.useBackground) {
       return backgroundFields;
     }
 
+    /*
+     * Background type selector.
+     */
+
     backgroundFields.push(
-      PropertyPaneTextField(
-        'backgroundColour',
+      PropertyPaneDropdown(
+        'backgroundType',
         {
-          label: 'Background colour',
+          label: 'Background type',
 
-          description:
-            'Enter a CSS colour such as #FFFFFF.',
-
-          deferredValidationTime: 300,
-
-          onGetErrorMessage:
-            this._getColourErrorMessage.bind(this)
+          options: [
+            {
+              key: 'solid',
+              text: 'Solid colour'
+            },
+            {
+              key: 'gradient2',
+              text: 'Two-colour gradient'
+            },
+            {
+              key: 'gradient3',
+              text: 'Three-colour gradient'
+            }
+          ]
         }
-      ),
+      )
+    );
 
+    /*
+     * Solid background colour.
+     */
+
+    if (
+      !this.properties.backgroundType ||
+      this.properties.backgroundType === 'solid'
+    ) {
+
+      backgroundFields.push(
+        PropertyPaneTextField(
+          'backgroundColour',
+          {
+            label: 'Background colour',
+
+            description:
+              'Enter a CSS colour such as #173642.',
+
+            deferredValidationTime: 300,
+
+            onGetErrorMessage:
+              this._getColourErrorMessage.bind(this)
+          }
+        )
+      );
+
+    } else {
+
+      /*
+       * Two- or three-colour background gradient.
+       */
+
+      backgroundFields.push(
+        PropertyPaneTextField(
+          'backgroundGradientStart',
+          {
+            label: 'Gradient start colour',
+
+            deferredValidationTime: 300,
+
+            onGetErrorMessage:
+              this._getColourErrorMessage.bind(this)
+          }
+        )
+      );
+
+      /*
+       * Middle colour is only shown for
+       * three-colour gradients.
+       */
+
+      if (
+        this.properties.backgroundType === 'gradient3'
+      ) {
+
+        backgroundFields.push(
+          PropertyPaneTextField(
+            'backgroundGradientMiddle',
+            {
+              label: 'Gradient middle colour',
+
+              description:
+                'Positioned at the 50% midpoint.',
+
+              deferredValidationTime: 300,
+
+              onGetErrorMessage:
+                this._getColourErrorMessage.bind(this)
+            }
+          )
+        );
+      }
+
+      backgroundFields.push(
+        PropertyPaneTextField(
+          'backgroundGradientEnd',
+          {
+            label: 'Gradient end colour',
+
+            deferredValidationTime: 300,
+
+            onGetErrorMessage:
+              this._getColourErrorMessage.bind(this)
+          }
+        ),
+
+        PropertyPaneSlider(
+          'backgroundGradientAngle',
+          {
+            label: 'Gradient angle',
+
+            min: 0,
+            max: 360,
+            step: 1,
+            showValue: true
+          }
+        )
+      );
+    }
+
+    /*
+     * Shared background controls.
+     *
+     * Available for solid and gradient modes.
+     */
+
+    backgroundFields.push(
       PropertyPaneSlider(
         'backgroundOpacity',
         {
