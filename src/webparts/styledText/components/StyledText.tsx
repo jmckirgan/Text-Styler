@@ -676,14 +676,29 @@ const getBackgroundGradient = (): string => {
         )
       : 0;
 
-  const borderRadius: number =
-    props.useBackground
-      ? clampNumber(
-          props.backgroundBorderRadius,
-          0,
-          100
-        )
-      : 0;
+ const borderRadius: number =
+  props.useBackground || props.useBorder
+    ? clampNumber(
+        props.backgroundBorderRadius,
+        0,
+        100
+      )
+    : 0;
+
+const borderWidth: number =
+  props.useBorder
+    ? clampNumber(
+        props.borderWidth,
+        0,
+        12
+      )
+    : 0;
+
+const borderColour: string =
+  normaliseColour(
+    props.borderColour,
+    '#173642'
+  );
 
 
   /*
@@ -733,7 +748,41 @@ const getBackgroundGradient = (): string => {
 
     borderRadius:
   `${borderRadius}px`,
+/*
+ * Individual border sides.
+ *
+ * All four sides default to enabled,
+ * preserving existing full borders.
+ */
+borderStyle:
+  props.useBorder
+    ? (props.borderStyle || 'solid')
+    : 'none',
 
+borderColor:
+  props.useBorder
+    ? borderColour
+    : 'transparent',
+
+borderTopWidth:
+  props.useBorder && props.borderTop !== false
+    ? `${borderWidth}px`
+    : '0px',
+
+borderRightWidth:
+  props.useBorder && props.borderRight !== false
+    ? `${borderWidth}px`
+    : '0px',
+
+borderBottomWidth:
+  props.useBorder && props.borderBottom !== false
+    ? `${borderWidth}px`
+    : '0px',
+
+borderLeftWidth:
+  props.useBorder && props.borderLeft !== false
+    ? `${borderWidth}px`
+    : '0px',
 backgroundColor:
   props.useBackground &&
   props.backgroundType !== 'gradient2' &&

@@ -27,6 +27,7 @@ import {
   StyledTextAlignment,
   StyledTextBackgroundType,
   StyledTextBlockPosition,
+  StyledTextBorderStyle,
   StyledTextContentMode,
   StyledTextTransform,
   StyledTextWidthMode
@@ -36,15 +37,12 @@ import {
   sanitizeRichTextHtml
 } from './components/RichTextSanitizer';
 
-
 const NEUE_HAAS_FONT: string =
   '"Neue Haas Unica Pro", "Segoe UI", Arial, sans-serif';
 
 const DEFAULT_RICH_HTML: string = '<p></p>';
 
-
 export interface IStyledTextWebPartProps {
-
   // Content
   text: string;
   contentMode: StyledTextContentMode;
@@ -57,14 +55,11 @@ export interface IStyledTextWebPartProps {
   // Font
   fontFamilyChoice: string;
   customFontFamily: string;
-
   fontSize: number;
   fontWeight: number;
   fontColour: string;
-
   letterSpacing: number;
   lineHeight: number;
-
   textAlignment: StyledTextAlignment;
   textTransform: StyledTextTransform;
 
@@ -83,203 +78,124 @@ export interface IStyledTextWebPartProps {
 
   // Background
   useBackground: boolean;
-
   backgroundType: StyledTextBackgroundType;
-
   backgroundColour: string;
-
   backgroundGradientStart: string;
   backgroundGradientMiddle: string;
   backgroundGradientEnd: string;
   backgroundGradientAngle: number;
-
   backgroundOpacity: number;
   backgroundPaddingHorizontal: number;
   backgroundPaddingVertical: number;
+
+  // Shared corner radius
   backgroundBorderRadius: number;
+
+  // Border
+  useBorder: boolean;
+  borderWidth: number;
+  borderColour: string;
+  borderStyle: StyledTextBorderStyle;
+
+  // Individual border sides
+  borderTop: boolean;
+  borderRight: boolean;
+  borderBottom: boolean;
+  borderLeft: boolean;
 
   // Spacing
   marginTop: number;
   marginBottom: number;
 }
 
-
 export default class StyledTextWebPart extends
   BaseClientSideWebPart<IStyledTextWebPartProps> {
 
-  /*
-   * =====================================================
-   * RENDER
-   * =====================================================
-   */
-
   public render(): void {
-
     const element: React.ReactElement<IStyledTextProps> =
       React.createElement(
         StyledText,
         {
-          text:
-            this.properties.text,
+          text: this.properties.text,
+          contentMode: this.properties.contentMode,
+          richTextHtml: this.properties.richTextHtml,
+          onRichTextChange: this._onRichTextChange,
+          isEditable: this.displayMode === DisplayMode.Edit,
+          autoDetectLinks: this.properties.autoDetectLinks,
 
-          contentMode:
-            this.properties.contentMode,
+          fontFamilyChoice: this.properties.fontFamilyChoice,
+          customFontFamily: this.properties.customFontFamily,
+          fontSize: this.properties.fontSize,
+          fontWeight: this.properties.fontWeight,
+          fontColour: this.properties.fontColour,
+          letterSpacing: this.properties.letterSpacing,
+          lineHeight: this.properties.lineHeight,
+          textAlignment: this.properties.textAlignment,
+          textTransform: this.properties.textTransform,
 
-          richTextHtml:
-            this.properties.richTextHtml,
+          widthMode: this.properties.widthMode,
+          textWidth: this.properties.textWidth,
+          textBlockPosition: this.properties.textBlockPosition,
 
-          onRichTextChange:
-            this._onRichTextChange,
-
-          isEditable:
-            this.displayMode === DisplayMode.Edit,
-
-          autoDetectLinks:
-            this.properties.autoDetectLinks,
-
-          fontFamilyChoice:
-            this.properties.fontFamilyChoice,
-
-          customFontFamily:
-            this.properties.customFontFamily,
-
-          fontSize:
-            this.properties.fontSize,
-
-          fontWeight:
-            this.properties.fontWeight,
-
-          fontColour:
-            this.properties.fontColour,
-
-          letterSpacing:
-            this.properties.letterSpacing,
-
-          lineHeight:
-            this.properties.lineHeight,
-
-          textAlignment:
-            this.properties.textAlignment,
-
-          textTransform:
-            this.properties.textTransform,
-
-          widthMode:
-            this.properties.widthMode,
-
-          textWidth:
-            this.properties.textWidth,
-
-          textBlockPosition:
-            this.properties.textBlockPosition,
-
-          // Text gradient
-          useGradient:
-            this.properties.useGradient,
-
-          gradientStartColour:
-            this.properties.gradientStartColour,
-
+          useGradient: this.properties.useGradient,
+          gradientStartColour: this.properties.gradientStartColour,
           useGradientMiddleColour:
             this.properties.useGradientMiddleColour,
+          gradientMiddleColour: this.properties.gradientMiddleColour,
+          gradientEndColour: this.properties.gradientEndColour,
+          gradientAngle: this.properties.gradientAngle,
 
-          gradientMiddleColour:
-            this.properties.gradientMiddleColour,
-
-          gradientEndColour:
-            this.properties.gradientEndColour,
-
-          gradientAngle:
-            this.properties.gradientAngle,
-
-          // Background
-          useBackground:
-            this.properties.useBackground,
-
-          backgroundType:
-            this.properties.backgroundType,
-
-          backgroundColour:
-            this.properties.backgroundColour,
-
+          useBackground: this.properties.useBackground,
+          backgroundType: this.properties.backgroundType,
+          backgroundColour: this.properties.backgroundColour,
           backgroundGradientStart:
             this.properties.backgroundGradientStart,
-
           backgroundGradientMiddle:
             this.properties.backgroundGradientMiddle,
-
           backgroundGradientEnd:
             this.properties.backgroundGradientEnd,
-
           backgroundGradientAngle:
             this.properties.backgroundGradientAngle,
-
-          backgroundOpacity:
-            this.properties.backgroundOpacity,
-
+          backgroundOpacity: this.properties.backgroundOpacity,
           backgroundPaddingHorizontal:
             this.properties.backgroundPaddingHorizontal,
-
           backgroundPaddingVertical:
             this.properties.backgroundPaddingVertical,
-
           backgroundBorderRadius:
             this.properties.backgroundBorderRadius,
 
-          // Spacing
-          marginTop:
-            this.properties.marginTop,
+          useBorder: this.properties.useBorder,
+          borderWidth: this.properties.borderWidth,
+          borderColour: this.properties.borderColour,
+          borderStyle: this.properties.borderStyle,
 
-          marginBottom:
-            this.properties.marginBottom
+          borderTop: this.properties.borderTop,
+          borderRight: this.properties.borderRight,
+          borderBottom: this.properties.borderBottom,
+          borderLeft: this.properties.borderLeft,
+
+          marginTop: this.properties.marginTop,
+          marginBottom: this.properties.marginBottom
         }
       );
 
-    ReactDom.render(
-      element,
-      this.domElement
-    );
+    ReactDom.render(element, this.domElement);
   }
 
-
-  /*
-   * =====================================================
-   * INITIALISATION
-   * =====================================================
-   */
-
   protected async onInit(): Promise<void> {
-
     await super.onInit();
-
     this._setDefaultProperties();
   }
 
-
   protected onDispose(): void {
-
-    ReactDom.unmountComponentAtNode(
-      this.domElement
-    );
+    ReactDom.unmountComponentAtNode(this.domElement);
   }
 
-
   protected get dataVersion(): Version {
-
     return Version.parse('1.0');
   }
 
-
-  /*
-   * =====================================================
-   * RICH TEXT CHANGE HANDLER
-   * =====================================================
-   */
-
-  private _onRichTextChange = (
-    html: string
-  ): void => {
-
+  private _onRichTextChange = (html: string): void => {
     if (
       this.displayMode !== DisplayMode.Edit ||
       this.properties.contentMode !== 'rich'
@@ -287,18 +203,14 @@ export default class StyledTextWebPart extends
       return;
     }
 
-    const safeHtml: string =
-      sanitizeRichTextHtml(html);
-
-    const previousHtml: string =
-      this.properties.richTextHtml || '';
+    const safeHtml: string = sanitizeRichTextHtml(html);
+    const previousHtml: string = this.properties.richTextHtml || '';
 
     if (previousHtml === safeHtml) {
       return;
     }
 
-    this.properties.richTextHtml =
-      safeHtml;
+    this.properties.richTextHtml = safeHtml;
 
     this.onPropertyPaneFieldChanged(
       'richTextHtml',
@@ -307,126 +219,74 @@ export default class StyledTextWebPart extends
     );
   };
 
-
-  /*
-   * =====================================================
-   * DISPLAY MODE CHANGES
-   * =====================================================
-   */
-
   protected onDisplayModeChanged(
     oldDisplayMode: DisplayMode
   ): void {
-
     super.onDisplayModeChanged(oldDisplayMode);
-
     this.render();
   }
-
-
-  /*
-   * =====================================================
-   * PROPERTY PANE CHANGES
-   * =====================================================
-   */
 
   protected onPropertyPaneFieldChanged(
     propertyPath: string,
     oldValue: unknown,
     newValue: unknown
   ): void {
-
     super.onPropertyPaneFieldChanged(
       propertyPath,
       oldValue,
       newValue
     );
 
-    /*
-     * Safely copy content into an empty destination
-     * when switching between Plain and Rich Text.
-     *
-     * Never overwrite existing destination content.
-     */
-
+    // Preserve both content versions when switching modes.
     if (
       propertyPath === 'contentMode' &&
       oldValue !== newValue
     ) {
-
       if (newValue === 'rich') {
-
         const richHtml: string =
           (this.properties.richTextHtml || '').trim();
-
-        const richIsEmpty: boolean =
-          richHtml.length === 0 ||
-          richHtml === '<p></p>';
 
         const plainText: string =
           (this.properties.text || '').trim();
 
         if (
-          richIsEmpty &&
+          (richHtml.length === 0 || richHtml === '<p></p>') &&
           plainText.length > 0 &&
           plainText !== 'Styled text'
         ) {
-
           this.properties.richTextHtml =
             sanitizeRichTextHtml(
-              this._plainTextToHtml(
-                this.properties.text
-              )
+              this._plainTextToHtml(this.properties.text)
             );
         }
-
       } else if (newValue === 'plain') {
-
         const plainText: string =
           (this.properties.text || '').trim();
-
-        const plainIsEmpty: boolean =
-          plainText.length === 0 ||
-          plainText === 'Styled text';
 
         const richHtml: string =
           (this.properties.richTextHtml || '').trim();
 
         if (
-          plainIsEmpty &&
+          (plainText.length === 0 || plainText === 'Styled text') &&
           richHtml.length > 0 &&
           richHtml !== '<p></p>'
         ) {
-
           this.properties.text =
             this._richHtmlToPlainText(richHtml);
         }
       }
     }
 
-    /*
-     * Ensure Neue Haas uses one of the
-     * four genuine bundled font weights.
-     */
-
-    if (propertyPath === 'fontFamilyChoice') {
-
-      const isNeueHaas: boolean =
-        newValue === NEUE_HAAS_FONT;
-
-      if (
-        isNeueHaas &&
-        [300, 400, 500, 900].indexOf(
-          this.properties.fontWeight
-        ) === -1
-      ) {
-        this.properties.fontWeight = 400;
-      }
+    // Use genuine bundled weights for Neue Haas Unica Pro.
+    if (
+      propertyPath === 'fontFamilyChoice' &&
+      newValue === NEUE_HAAS_FONT &&
+      [300, 400, 500, 900].indexOf(
+        this.properties.fontWeight
+      ) === -1
+    ) {
+      this.properties.fontWeight = 400;
     }
-
-    /*
-     * Refresh conditional property-pane controls.
-     */
 
     const refreshPropertyPane: boolean =
       (
@@ -436,7 +296,8 @@ export default class StyledTextWebPart extends
         propertyPath === 'fontFamilyChoice' ||
         propertyPath === 'widthMode' ||
         propertyPath === 'useBackground' ||
-        propertyPath === 'backgroundType'
+        propertyPath === 'backgroundType' ||
+        propertyPath === 'useBorder'
       ) &&
       oldValue !== newValue;
 
@@ -444,147 +305,71 @@ export default class StyledTextWebPart extends
       this.context.propertyPane.refresh();
     }
 
-    /*
-     * Avoid unnecessary re-rendering while
-     * Tiptap is editing its own HTML.
-     */
-
     if (propertyPath !== 'richTextHtml') {
       this.render();
     }
   }
 
-
-  /*
-   * =====================================================
-   * DEFAULT PROPERTIES
-   * =====================================================
-   */
-
   private _setDefaultProperties(): void {
-
     // Content
-    this.properties.text ??=
-      'Styled text';
-
-    this.properties.contentMode ??=
-      'plain';
-
-    this.properties.richTextHtml ??=
-      DEFAULT_RICH_HTML;
-
+    this.properties.text ??= 'Styled text';
+    this.properties.contentMode ??= 'plain';
+    this.properties.richTextHtml ??= DEFAULT_RICH_HTML;
     this.properties.richTextHtml =
-      sanitizeRichTextHtml(
-        this.properties.richTextHtml
-      );
-
-    this.properties.autoDetectLinks ??=
-      true;
+      sanitizeRichTextHtml(this.properties.richTextHtml);
+    this.properties.autoDetectLinks ??= true;
 
     // Font
     this._migrateLegacyFontFamily();
-
-    this.properties.fontSize ??=
-      24;
-
-    this.properties.fontWeight ??=
-      400;
-
-    this.properties.fontColour ??=
-      '#323130';
-
-    this.properties.letterSpacing ??=
-      0;
-
-    this.properties.lineHeight ??=
-      1.2;
-
-    this.properties.textAlignment ??=
-      'left';
-
-    this.properties.textTransform ??=
-      'none';
+    this.properties.fontSize ??= 24;
+    this.properties.fontWeight ??= 400;
+    this.properties.fontColour ??= '#323130';
+    this.properties.letterSpacing ??= 0;
+    this.properties.lineHeight ??= 1.2;
+    this.properties.textAlignment ??= 'left';
+    this.properties.textTransform ??= 'none';
 
     // Layout
-    this.properties.widthMode ??=
-      'percentage';
-
-    this.properties.textWidth ??=
-      100;
-
-    this.properties.textBlockPosition ??=
-      'left';
+    this.properties.widthMode ??= 'percentage';
+    this.properties.textWidth ??= 100;
+    this.properties.textBlockPosition ??= 'left';
 
     // Text gradient
-    this.properties.useGradient ??=
-      false;
-
-    this.properties.gradientStartColour ??=
-      '#0078d4';
-
-    this.properties.useGradientMiddleColour ??=
-      false;
-
-    this.properties.gradientMiddleColour ??=
-      '#6b4eff';
-
-    this.properties.gradientEndColour ??=
-      '#6b2fa0';
-
-    this.properties.gradientAngle ??=
-      90;
+    this.properties.useGradient ??= false;
+    this.properties.gradientStartColour ??= '#0078d4';
+    this.properties.useGradientMiddleColour ??= false;
+    this.properties.gradientMiddleColour ??= '#6b4eff';
+    this.properties.gradientEndColour ??= '#6b2fa0';
+    this.properties.gradientAngle ??= 90;
 
     // Background
-    this.properties.useBackground ??=
-      false;
+    this.properties.useBackground ??= false;
+    this.properties.backgroundType ??= 'solid';
+    this.properties.backgroundColour ??= '#FFFFFF';
+    this.properties.backgroundGradientStart ??= '#173642';
+    this.properties.backgroundGradientMiddle ??= '#0078d4';
+    this.properties.backgroundGradientEnd ??= '#00a6a6';
+    this.properties.backgroundGradientAngle ??= 90;
+    this.properties.backgroundOpacity ??= 100;
+    this.properties.backgroundPaddingHorizontal ??= 8;
+    this.properties.backgroundPaddingVertical ??= 4;
+    this.properties.backgroundBorderRadius ??= 8;
 
-    /*
-     * Solid is the default for backward
-     * compatibility with existing instances.
-     */
-    this.properties.backgroundType ??=
-      'solid';
+    // Border
+    this.properties.useBorder ??= false;
+    this.properties.borderWidth ??= 1;
+    this.properties.borderColour ??= '#173642';
+    this.properties.borderStyle ??= 'solid';
 
-    this.properties.backgroundColour ??=
-      '#FFFFFF';
-
-    // Background gradient defaults
-    this.properties.backgroundGradientStart ??=
-      '#173642';
-
-    this.properties.backgroundGradientMiddle ??=
-      '#0078d4';
-
-    this.properties.backgroundGradientEnd ??=
-      '#00a6a6';
-
-    this.properties.backgroundGradientAngle ??=
-      90;
-
-    // Shared background appearance
-    this.properties.backgroundOpacity ??=
-      100;
-
-    this.properties.backgroundPaddingHorizontal ??=
-      8;
-
-    this.properties.backgroundPaddingVertical ??=
-      4;
-
-    this.properties.backgroundBorderRadius ??=
-      8;
+    // All sides enabled by default for backward compatibility.
+    this.properties.borderTop ??= true;
+    this.properties.borderRight ??= true;
+    this.properties.borderBottom ??= true;
+    this.properties.borderLeft ??= true;
 
     // Spacing
-    this.properties.marginTop ??=
-      0;
-
-    this.properties.marginBottom ??=
-      16;
-
-    /*
-     * Ensure the corporate font uses an
-     * available genuine weight.
-     */
+    this.properties.marginTop ??= 0;
+    this.properties.marginBottom ??= 16;
 
     if (
       this.properties.fontFamilyChoice === NEUE_HAAS_FONT &&
@@ -596,20 +381,9 @@ export default class StyledTextWebPart extends
     }
   }
 
-
-  /*
-   * =====================================================
-   * FONT MIGRATION
-   * =====================================================
-   */
-
   private _migrateLegacyFontFamily(): void {
-
     if (this.properties.fontFamilyChoice) {
-
-      this.properties.customFontFamily ??=
-        NEUE_HAAS_FONT;
-
+      this.properties.customFontFamily ??= NEUE_HAAS_FONT;
       return;
     }
 
@@ -617,45 +391,29 @@ export default class StyledTextWebPart extends
       (this.properties.fontFamily || '').trim();
 
     if (legacyFontFamily.length === 0) {
-
-      this.properties.fontFamilyChoice =
-        NEUE_HAAS_FONT;
-
-      this.properties.customFontFamily =
-        NEUE_HAAS_FONT;
-
+      this.properties.fontFamilyChoice = NEUE_HAAS_FONT;
+      this.properties.customFontFamily = NEUE_HAAS_FONT;
       return;
     }
 
-    const matchingStandardFont:
-      string | undefined =
-        this._getStandardFontValues().find(
-          (fontValue: string) =>
-            fontValue.toLowerCase() ===
-            legacyFontFamily.toLowerCase()
-        );
+    const matchingStandardFont: string | undefined =
+      this._getStandardFontValues().find(
+        (fontValue: string) =>
+          fontValue.toLowerCase() ===
+          legacyFontFamily.toLowerCase()
+      );
 
     if (matchingStandardFont) {
-
-      this.properties.fontFamilyChoice =
-        matchingStandardFont;
-
-      this.properties.customFontFamily =
-        legacyFontFamily;
-
+      this.properties.fontFamilyChoice = matchingStandardFont;
+      this.properties.customFontFamily = legacyFontFamily;
       return;
     }
 
-    this.properties.fontFamilyChoice =
-      'custom';
-
-    this.properties.customFontFamily =
-      legacyFontFamily;
+    this.properties.fontFamilyChoice = 'custom';
+    this.properties.customFontFamily = legacyFontFamily;
   }
 
-
   private _getStandardFontValues(): string[] {
-
     return [
       NEUE_HAAS_FONT,
       '"Aptos", "Segoe UI", Arial, sans-serif',
@@ -672,17 +430,7 @@ export default class StyledTextWebPart extends
     ];
   }
 
-
-  /*
-   * =====================================================
-   * HTML CONVERSION HELPERS
-   * =====================================================
-   */
-
-  private _plainTextToHtml(
-    text: string
-  ): string {
-
+  private _plainTextToHtml(text: string): string {
     const escapedText: string = text
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -690,34 +438,25 @@ export default class StyledTextWebPart extends
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
 
-    const paragraphs: string[] =
-      escapedText.split(/\r?\n/);
-
-    return paragraphs
-      .map(
-        (paragraph: string) =>
-          paragraph.trim().length > 0
-            ? `<p>${paragraph}</p>`
-            : '<p></p>'
+    return escapedText
+      .split(/\r?\n/)
+      .map((paragraph: string) =>
+        paragraph.trim().length > 0
+          ? `<p>${paragraph}</p>`
+          : '<p></p>'
       )
       .join('');
   }
 
-
-  private _richHtmlToPlainText(
-    html: string
-  ): string {
-
+  private _richHtmlToPlainText(html: string): string {
     const container: HTMLDivElement =
       document.createElement('div');
 
-    container.innerHTML =
-      sanitizeRichTextHtml(html);
+    container.innerHTML = sanitizeRichTextHtml(html);
 
     const lines: string[] = [];
 
     const walk = (node: Node): void => {
-
       if (node.nodeType === Node.TEXT_NODE) {
         lines.push(node.textContent || '');
         return;
@@ -727,11 +466,8 @@ export default class StyledTextWebPart extends
         return;
       }
 
-      const element: Element =
-        node as Element;
-
-      const tagName: string =
-        element.tagName.toLowerCase();
+      const element: Element = node as Element;
+      const tagName: string = element.tagName.toLowerCase();
 
       if (tagName === 'br') {
         lines.push('\n');
@@ -767,19 +503,8 @@ export default class StyledTextWebPart extends
       .trim();
   }
 
-
-  /*
-   * =====================================================
-   * COLOUR VALIDATION
-   * =====================================================
-   */
-
-  private _getColourErrorMessage(
-    value: string
-  ): string {
-
-    const trimmedValue: string =
-      (value || '').trim();
+  private _getColourErrorMessage(value: string): string {
+    const trimmedValue: string = (value || '').trim();
 
     if (trimmedValue.length === 0) {
       return 'Enter a CSS colour such as #323130.';
@@ -791,11 +516,8 @@ export default class StyledTextWebPart extends
     const rgbPattern: RegExp =
       /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i;
 
-    const hslPattern: RegExp =
-      /^hsla?\(.+\)$/i;
-
-    const namedColourPattern: RegExp =
-      /^[a-zA-Z]+$/;
+    const hslPattern: RegExp = /^hsla?\(.+\)$/i;
+    const namedColourPattern: RegExp = /^[a-zA-Z]+$/;
 
     if (
       hexPattern.test(trimmedValue) ||
@@ -812,17 +534,10 @@ export default class StyledTextWebPart extends
     );
   }
 
-
-  private _getCustomFontErrorMessage(
-    value: string
-  ): string {
-
-    const trimmedValue: string =
-      (value || '').trim();
-
+  private _getCustomFontErrorMessage(value: string): string {
     if (
       this.properties.fontFamilyChoice === 'custom' &&
-      trimmedValue.length === 0
+      (!value || value.trim().length === 0)
     ) {
       return 'Enter at least one CSS font family.';
     }
@@ -830,182 +545,91 @@ export default class StyledTextWebPart extends
     return '';
   }
 
-
-  /*
-   * =====================================================
-   * CONTENT FIELDS
-   * =====================================================
-   */
-
-  private _getContentFields():
-    IPropertyPaneField<unknown>[] {
-
-    const fields:
-      IPropertyPaneField<unknown>[] = [
-
-        PropertyPaneChoiceGroup(
-          'contentMode',
-          {
-            label: 'Content mode',
-
-            options: [
-              {
-                key: 'plain',
-                text: 'Plain Text'
-              },
-              {
-                key: 'rich',
-                text: 'Rich Text'
-              }
-            ]
-          }
-        )
-      ];
+  private _getContentFields(): IPropertyPaneField<unknown>[] {
+    const fields: IPropertyPaneField<unknown>[] = [
+      PropertyPaneChoiceGroup('contentMode', {
+        label: 'Content mode',
+        options: [
+          { key: 'plain', text: 'Plain Text' },
+          { key: 'rich', text: 'Rich Text' }
+        ]
+      })
+    ];
 
     if (this.properties.contentMode === 'rich') {
       return fields;
     }
 
     fields.push(
-      PropertyPaneTextField(
-        'text',
-        {
-          label: 'Text',
+      PropertyPaneTextField('text', {
+        label: 'Text',
+        description: 'Enter the text to display.',
+        multiline: true,
+        rows: 6,
+        resizable: true
+      }),
 
-          description:
-            'Enter the text to display.',
-
-          multiline: true,
-          rows: 6,
-          resizable: true
-        }
-      ),
-
-      PropertyPaneToggle(
-        'autoDetectLinks',
-        {
-          label: 'Automatically detect links',
-
-          onText: 'Enabled',
-          offText: 'Disabled'
-        }
-      )
+      PropertyPaneToggle('autoDetectLinks', {
+        label: 'Automatically detect links',
+        onText: 'Enabled',
+        offText: 'Disabled'
+      })
     );
 
     return fields;
   }
 
-
-  /*
-   * =====================================================
-   * FONT FIELDS
-   * =====================================================
-   */
-
-  private _getFontFields():
-    IPropertyPaneField<unknown>[] {
-
-    const fontFields:
-      IPropertyPaneField<unknown>[] = [
-
-        PropertyPaneDropdown(
-          'fontFamilyChoice',
+  private _getFontFields(): IPropertyPaneField<unknown>[] {
+    const fontFields: IPropertyPaneField<unknown>[] = [
+      PropertyPaneDropdown('fontFamilyChoice', {
+        label: 'Font family',
+        options: [
+          { key: NEUE_HAAS_FONT, text: 'Neue Haas Unica Pro' },
           {
-            label: 'Font family',
-
-            options: [
-              {
-                key: NEUE_HAAS_FONT,
-                text: 'Neue Haas Unica Pro'
-              },
-              {
-                key:
-                  '"Aptos", "Segoe UI", Arial, sans-serif',
-                text: 'Aptos'
-              },
-              {
-                key:
-                  '"Aptos Display", "Segoe UI", Arial, sans-serif',
-                text: 'Aptos Display'
-              },
-              {
-                key: '"Arial", sans-serif',
-                text: 'Arial'
-              },
-              {
-                key: '"Arial Black", Arial, sans-serif',
-                text: 'Arial Black'
-              },
-              {
-                key: '"Courier New", Courier, monospace',
-                text: 'Courier New'
-              },
-              {
-                key: '"Georgia", serif',
-                text: 'Georgia'
-              },
-              {
-                key: '"Segoe UI", Arial, sans-serif',
-                text: 'Segoe UI'
-              },
-              {
-                key: '"Tahoma", Arial, sans-serif',
-                text: 'Tahoma'
-              },
-              {
-                key: '"Times New Roman", Times, serif',
-                text: 'Times New Roman'
-              },
-              {
-                key: '"Trebuchet MS", Arial, sans-serif',
-                text: 'Trebuchet MS'
-              },
-              {
-                key: '"Verdana", Arial, sans-serif',
-                text: 'Verdana'
-              },
-              {
-                key: 'custom',
-                text: 'Custom...'
-              }
-            ]
-          }
-        )
-      ];
+            key: '"Aptos", "Segoe UI", Arial, sans-serif',
+            text: 'Aptos'
+          },
+          {
+            key: '"Aptos Display", "Segoe UI", Arial, sans-serif',
+            text: 'Aptos Display'
+          },
+          { key: '"Arial", sans-serif', text: 'Arial' },
+          { key: '"Arial Black", Arial, sans-serif', text: 'Arial Black' },
+          { key: '"Courier New", Courier, monospace', text: 'Courier New' },
+          { key: '"Georgia", serif', text: 'Georgia' },
+          {
+            key: '"Segoe UI", Arial, sans-serif',
+            text: 'Segoe UI'
+          },
+          { key: '"Tahoma", Arial, sans-serif', text: 'Tahoma' },
+          { key: '"Times New Roman", Times, serif', text: 'Times New Roman' },
+          { key: '"Trebuchet MS", Arial, sans-serif', text: 'Trebuchet MS' },
+          { key: '"Verdana", Arial, sans-serif', text: 'Verdana' },
+          { key: 'custom', text: 'Custom...' }
+        ]
+      })
+    ];
 
     if (this.properties.fontFamilyChoice === 'custom') {
-
       fontFields.push(
-        PropertyPaneTextField(
-          'customFontFamily',
-          {
-            label: 'Custom font family',
-
-            description:
-              'Enter a CSS font stack.',
-
-            deferredValidationTime: 300,
-
-            onGetErrorMessage:
-              this._getCustomFontErrorMessage.bind(this)
-          }
-        )
+        PropertyPaneTextField('customFontFamily', {
+          label: 'Custom font family',
+          description: 'Enter a CSS font stack.',
+          deferredValidationTime: 300,
+          onGetErrorMessage:
+            this._getCustomFontErrorMessage.bind(this)
+        })
       );
     }
 
     return fontFields;
   }
 
-
   private _getFontWeightOptions(): {
     key: number;
     text: string;
   }[] {
-
-    if (
-      this.properties.fontFamilyChoice === NEUE_HAAS_FONT
-    ) {
-
+    if (this.properties.fontFamilyChoice === NEUE_HAAS_FONT) {
       return [
         { key: 300, text: '300 - Light' },
         { key: 400, text: '400 - Regular' },
@@ -1027,398 +651,287 @@ export default class StyledTextWebPart extends
     ];
   }
 
-
-  /*
-   * =====================================================
-   * TEXT GRADIENT FIELDS
-   * =====================================================
-   */
-
-  private _getColourFields():
-    IPropertyPaneField<unknown>[] {
-
+  private _getColourFields(): IPropertyPaneField<unknown>[] {
     if (!this.properties.useGradient) {
-
       return [
-        PropertyPaneTextField(
-          'fontColour',
-          {
-            label: 'Text colour',
-
-            description:
-              'Enter a CSS colour such as #323130.',
-
-            deferredValidationTime: 300,
-
-            onGetErrorMessage:
-              this._getColourErrorMessage.bind(this)
-          }
-        )
-      ];
-    }
-
-    const gradientFields:
-      IPropertyPaneField<unknown>[] = [
-
-        PropertyPaneTextField(
-          'gradientStartColour',
-          {
-            label: 'Gradient start colour',
-
-            deferredValidationTime: 300,
-
-            onGetErrorMessage:
-              this._getColourErrorMessage.bind(this)
-          }
-        ),
-
-        PropertyPaneToggle(
-          'useGradientMiddleColour',
-          {
-            label: 'Use middle colour',
-
-            onText: 'Three-colour gradient',
-            offText: 'Two-colour gradient',
-
-            checked:
-              this.properties.useGradientMiddleColour
-          }
-        )
-      ];
-
-    if (this.properties.useGradientMiddleColour) {
-
-      gradientFields.push(
-        PropertyPaneTextField(
-          'gradientMiddleColour',
-          {
-            label: 'Gradient middle colour',
-
-            description:
-              'Positioned at the 50% midpoint.',
-
-            deferredValidationTime: 300,
-
-            onGetErrorMessage:
-              this._getColourErrorMessage.bind(this)
-          }
-        )
-      );
-    }
-
-    gradientFields.push(
-      PropertyPaneTextField(
-        'gradientEndColour',
-        {
-          label: 'Gradient end colour',
-
+        PropertyPaneTextField('fontColour', {
+          label: 'Text colour',
+          description: 'Enter a CSS colour such as #323130.',
           deferredValidationTime: 300,
-
           onGetErrorMessage:
             this._getColourErrorMessage.bind(this)
-        }
-      ),
-
-      PropertyPaneSlider(
-        'gradientAngle',
-        {
-          label: 'Gradient angle',
-
-          min: 0,
-          max: 360,
-          step: 1,
-          showValue: true
-        }
-      )
-    );
-
-    return gradientFields;
-  }
-
-
-  /*
-   * =====================================================
-   * WIDTH FIELDS
-   * =====================================================
-   */
-
-  private _getWidthFields():
-    IPropertyPaneField<unknown>[] {
-
-    const widthFields:
-      IPropertyPaneField<unknown>[] = [
-
-        PropertyPaneChoiceGroup(
-          'widthMode',
-          {
-            label: 'Width mode',
-
-            options: [
-              {
-                key: 'percentage',
-                text: 'Percentage'
-              },
-              {
-                key: 'fitContent',
-                text: 'Fit to text'
-              }
-            ]
-          }
-        )
+        })
       ];
+    }
 
-    if (this.properties.widthMode === 'percentage') {
+    const fields: IPropertyPaneField<unknown>[] = [
+      PropertyPaneTextField('gradientStartColour', {
+        label: 'Gradient start colour',
+        deferredValidationTime: 300,
+        onGetErrorMessage:
+          this._getColourErrorMessage.bind(this)
+      }),
 
-      widthFields.push(
-        PropertyPaneSlider(
-          'textWidth',
-          {
-            label: 'Text width as a percentage',
+      PropertyPaneToggle('useGradientMiddleColour', {
+        label: 'Use middle colour',
+        onText: 'Three-colour gradient',
+        offText: 'Two-colour gradient',
+        checked: this.properties.useGradientMiddleColour
+      })
+    ];
 
-            min: 10,
-            max: 100,
-            step: 1,
-            showValue: true
-          }
-        )
+    if (this.properties.useGradientMiddleColour) {
+      fields.push(
+        PropertyPaneTextField('gradientMiddleColour', {
+          label: 'Gradient middle colour',
+          description: 'Positioned at the 50% midpoint.',
+          deferredValidationTime: 300,
+          onGetErrorMessage:
+            this._getColourErrorMessage.bind(this)
+        })
       );
     }
 
-    return widthFields;
-  }
+    fields.push(
+      PropertyPaneTextField('gradientEndColour', {
+        label: 'Gradient end colour',
+        deferredValidationTime: 300,
+        onGetErrorMessage:
+          this._getColourErrorMessage.bind(this)
+      }),
 
-
-  /*
-   * =====================================================
-   * BACKGROUND FIELDS
-   * =====================================================
-   */
-
-  private _getBackgroundFields():
-    IPropertyPaneField<unknown>[] {
-
-    const backgroundFields:
-      IPropertyPaneField<unknown>[] = [
-
-        PropertyPaneToggle(
-          'useBackground',
-          {
-            label: 'Use background',
-
-            onText: 'Background enabled',
-            offText: 'Transparent',
-
-            checked:
-              this.properties.useBackground
-          }
-        )
-      ];
-
-    /*
-     * Hide additional controls when disabled.
-     */
-
-    if (!this.properties.useBackground) {
-      return backgroundFields;
-    }
-
-    /*
-     * Background type selector.
-     */
-
-    backgroundFields.push(
-      PropertyPaneDropdown(
-        'backgroundType',
-        {
-          label: 'Background type',
-
-          options: [
-            {
-              key: 'solid',
-              text: 'Solid colour'
-            },
-            {
-              key: 'gradient2',
-              text: 'Two-colour gradient'
-            },
-            {
-              key: 'gradient3',
-              text: 'Three-colour gradient'
-            }
-          ]
-        }
-      )
+      PropertyPaneSlider('gradientAngle', {
+        label: 'Gradient angle',
+        min: 0,
+        max: 360,
+        step: 1,
+        showValue: true
+      })
     );
 
-    /*
-     * Solid background colour.
-     */
+    return fields;
+  }
+
+  private _getWidthFields(): IPropertyPaneField<unknown>[] {
+    const fields: IPropertyPaneField<unknown>[] = [
+      PropertyPaneChoiceGroup('widthMode', {
+        label: 'Width mode',
+        options: [
+          { key: 'percentage', text: 'Percentage' },
+          { key: 'fitContent', text: 'Fit to text' }
+        ]
+      })
+    ];
+
+    if (this.properties.widthMode === 'percentage') {
+      fields.push(
+        PropertyPaneSlider('textWidth', {
+          label: 'Text width as a percentage',
+          min: 10,
+          max: 100,
+          step: 1,
+          showValue: true
+        })
+      );
+    }
+
+    return fields;
+  }
+
+  private _getBackgroundFields(): IPropertyPaneField<unknown>[] {
+    const fields: IPropertyPaneField<unknown>[] = [
+      PropertyPaneToggle('useBackground', {
+        label: 'Use background',
+        onText: 'Background enabled',
+        offText: 'Transparent',
+        checked: this.properties.useBackground
+      })
+    ];
+
+    if (!this.properties.useBackground) {
+      return fields;
+    }
+
+    fields.push(
+      PropertyPaneDropdown('backgroundType', {
+        label: 'Background type',
+        options: [
+          { key: 'solid', text: 'Solid colour' },
+          { key: 'gradient2', text: 'Two-colour gradient' },
+          { key: 'gradient3', text: 'Three-colour gradient' }
+        ]
+      })
+    );
 
     if (
       !this.properties.backgroundType ||
       this.properties.backgroundType === 'solid'
     ) {
-
-      backgroundFields.push(
-        PropertyPaneTextField(
-          'backgroundColour',
-          {
-            label: 'Background colour',
-
-            description:
-              'Enter a CSS colour such as #173642.',
-
-            deferredValidationTime: 300,
-
-            onGetErrorMessage:
-              this._getColourErrorMessage.bind(this)
-          }
-        )
+      fields.push(
+        PropertyPaneTextField('backgroundColour', {
+          label: 'Background colour',
+          description: 'Enter a CSS colour such as #173642.',
+          deferredValidationTime: 300,
+          onGetErrorMessage:
+            this._getColourErrorMessage.bind(this)
+        })
       );
-
     } else {
-
-      /*
-       * Two- or three-colour background gradient.
-       */
-
-      backgroundFields.push(
-        PropertyPaneTextField(
-          'backgroundGradientStart',
-          {
-            label: 'Gradient start colour',
-
-            deferredValidationTime: 300,
-
-            onGetErrorMessage:
-              this._getColourErrorMessage.bind(this)
-          }
-        )
+      fields.push(
+        PropertyPaneTextField('backgroundGradientStart', {
+          label: 'Gradient start colour',
+          deferredValidationTime: 300,
+          onGetErrorMessage:
+            this._getColourErrorMessage.bind(this)
+        })
       );
 
-      /*
-       * Middle colour is only shown for
-       * three-colour gradients.
-       */
-
-      if (
-        this.properties.backgroundType === 'gradient3'
-      ) {
-
-        backgroundFields.push(
-          PropertyPaneTextField(
-            'backgroundGradientMiddle',
-            {
-              label: 'Gradient middle colour',
-
-              description:
-                'Positioned at the 50% midpoint.',
-
-              deferredValidationTime: 300,
-
-              onGetErrorMessage:
-                this._getColourErrorMessage.bind(this)
-            }
-          )
+      if (this.properties.backgroundType === 'gradient3') {
+        fields.push(
+          PropertyPaneTextField('backgroundGradientMiddle', {
+            label: 'Gradient middle colour',
+            description: 'Positioned at the 50% midpoint.',
+            deferredValidationTime: 300,
+            onGetErrorMessage:
+              this._getColourErrorMessage.bind(this)
+          })
         );
       }
 
-      backgroundFields.push(
-        PropertyPaneTextField(
-          'backgroundGradientEnd',
-          {
-            label: 'Gradient end colour',
+      fields.push(
+        PropertyPaneTextField('backgroundGradientEnd', {
+          label: 'Gradient end colour',
+          deferredValidationTime: 300,
+          onGetErrorMessage:
+            this._getColourErrorMessage.bind(this)
+        }),
 
-            deferredValidationTime: 300,
-
-            onGetErrorMessage:
-              this._getColourErrorMessage.bind(this)
-          }
-        ),
-
-        PropertyPaneSlider(
-          'backgroundGradientAngle',
-          {
-            label: 'Gradient angle',
-
-            min: 0,
-            max: 360,
-            step: 1,
-            showValue: true
-          }
-        )
+        PropertyPaneSlider('backgroundGradientAngle', {
+          label: 'Gradient angle',
+          min: 0,
+          max: 360,
+          step: 1,
+          showValue: true
+        })
       );
     }
 
-    /*
-     * Shared background controls.
-     *
-     * Available for solid and gradient modes.
-     */
+    fields.push(
+      PropertyPaneSlider('backgroundOpacity', {
+        label: 'Background opacity',
+        min: 0,
+        max: 100,
+        step: 1,
+        showValue: true
+      }),
 
-    backgroundFields.push(
-      PropertyPaneSlider(
-        'backgroundOpacity',
-        {
-          label: 'Background opacity',
+      PropertyPaneSlider('backgroundPaddingHorizontal', {
+        label: 'Horizontal padding in pixels',
+        min: 0,
+        max: 100,
+        step: 1,
+        showValue: true
+      }),
 
-          min: 0,
-          max: 100,
-          step: 1,
-          showValue: true
-        }
-      ),
-
-      PropertyPaneSlider(
-        'backgroundPaddingHorizontal',
-        {
-          label: 'Horizontal padding in pixels',
-
-          min: 0,
-          max: 100,
-          step: 1,
-          showValue: true
-        }
-      ),
-
-      PropertyPaneSlider(
-        'backgroundPaddingVertical',
-        {
-          label: 'Vertical padding in pixels',
-
-          min: 0,
-          max: 100,
-          step: 1,
-          showValue: true
-        }
-      ),
-
-      PropertyPaneSlider(
-        'backgroundBorderRadius',
-        {
-          label: 'Corner radius in pixels',
-
-          min: 0,
-          max: 100,
-          step: 1,
-          showValue: true
-        }
-      )
+      PropertyPaneSlider('backgroundPaddingVertical', {
+        label: 'Vertical padding in pixels',
+        min: 0,
+        max: 100,
+        step: 1,
+        showValue: true
+      })
     );
 
-    return backgroundFields;
+    return fields;
   }
 
+  private _getBorderFields(): IPropertyPaneField<unknown>[] {
+    const fields: IPropertyPaneField<unknown>[] = [
+      PropertyPaneToggle('useBorder', {
+        label: 'Use border',
+        onText: 'Border enabled',
+        offText: 'No border',
+        checked: this.properties.useBorder
+      })
+    ];
 
-  /*
-   * =====================================================
-   * PROPERTY PANE CONFIGURATION
-   * =====================================================
-   */
+    if (this.properties.useBorder) {
+      fields.push(
+        PropertyPaneToggle('borderTop', {
+          label: 'Top border',
+          onText: 'On',
+          offText: 'Off',
+          checked: this.properties.borderTop
+        }),
+
+        PropertyPaneToggle('borderRight', {
+          label: 'Right border',
+          onText: 'On',
+          offText: 'Off',
+          checked: this.properties.borderRight
+        }),
+
+        PropertyPaneToggle('borderBottom', {
+          label: 'Bottom border',
+          onText: 'On',
+          offText: 'Off',
+          checked: this.properties.borderBottom
+        }),
+
+        PropertyPaneToggle('borderLeft', {
+          label: 'Left border',
+          onText: 'On',
+          offText: 'Off',
+          checked: this.properties.borderLeft
+        }),
+
+        PropertyPaneSlider('borderWidth', {
+          label: 'Border width in pixels',
+          min: 0,
+          max: 12,
+          step: 1,
+          showValue: true
+        }),
+
+        PropertyPaneTextField('borderColour', {
+          label: 'Border colour',
+          description: 'Enter a CSS colour such as #173642.',
+          deferredValidationTime: 300,
+          onGetErrorMessage:
+            this._getColourErrorMessage.bind(this)
+        }),
+
+        PropertyPaneDropdown('borderStyle', {
+          label: 'Border style',
+          options: [
+            { key: 'solid', text: 'Solid' },
+            { key: 'dashed', text: 'Dashed' },
+            { key: 'dotted', text: 'Dotted' }
+          ]
+        })
+      );
+    }
+
+    if (
+      this.properties.useBackground ||
+      this.properties.useBorder
+    ) {
+      fields.push(
+        PropertyPaneSlider('backgroundBorderRadius', {
+          label: 'Corner radius in pixels',
+          min: 0,
+          max: 100,
+          step: 1,
+          showValue: true
+        })
+      );
+    }
+
+    return fields;
+  }
 
   protected getPropertyPaneConfiguration():
     IPropertyPaneConfiguration {
-
     return {
       pages: [
         {
@@ -1426,255 +939,160 @@ export default class StyledTextWebPart extends
             description:
               'Configure the text content and appearance.'
           },
-
           displayGroupsAsAccordion: true,
-
           groups: [
-
-            /*
-             * CONTENT
-             */
-
             {
               groupName: 'Content',
               isCollapsed: false,
-
-              groupFields:
-                this._getContentFields()
+              groupFields: this._getContentFields()
             },
-
-            /*
-             * FONT
-             */
-
             {
               groupName: 'Font',
               isCollapsed: false,
-
               groupFields: [
                 ...this._getFontFields(),
 
-                PropertyPaneSlider(
-                  'fontSize',
-                  {
-                    label: 'Font size in pixels',
+                PropertyPaneSlider('fontSize', {
+                  label: 'Font size in pixels',
+                  min: 8,
+                  max: 160,
+                  step: 1,
+                  showValue: true
+                }),
 
-                    min: 8,
-                    max: 160,
-                    step: 1,
-                    showValue: true
-                  }
-                ),
+                PropertyPaneDropdown('fontWeight', {
+                  label: 'Font weight',
+                  options: this._getFontWeightOptions()
+                }),
 
-                PropertyPaneDropdown(
-                  'fontWeight',
-                  {
-                    label: 'Font weight',
+                PropertyPaneSlider('letterSpacing', {
+                  label: 'Letter spacing in pixels',
+                  min: -5,
+                  max: 20,
+                  step: 0.5,
+                  showValue: true
+                }),
 
-                    options:
-                      this._getFontWeightOptions()
-                  }
-                ),
+                PropertyPaneSlider('lineHeight', {
+                  label: 'Line height',
+                  min: 0.8,
+                  max: 3,
+                  step: 0.1,
+                  showValue: true
+                }),
 
-                PropertyPaneSlider(
-                  'letterSpacing',
-                  {
-                    label: 'Letter spacing in pixels',
-
-                    min: -5,
-                    max: 20,
-                    step: 0.5,
-                    showValue: true
-                  }
-                ),
-
-                PropertyPaneSlider(
-                  'lineHeight',
-                  {
-                    label: 'Line height',
-
-                    min: 0.8,
-                    max: 3,
-                    step: 0.1,
-                    showValue: true
-                  }
-                ),
-
-                PropertyPaneDropdown(
-                  'textTransform',
-                  {
-                    label: 'Text transformation',
-
-                    options: [
-                      {
-                        key: 'none',
-                        text: 'None'
-                      },
-                      {
-                        key: 'uppercase',
-                        text: 'Uppercase'
-                      },
-                      {
-                        key: 'lowercase',
-                        text: 'Lowercase'
-                      },
-                      {
-                        key: 'capitalize',
-                        text: 'Capitalise each word'
-                      }
-                    ]
-                  }
-                )
+                PropertyPaneDropdown('textTransform', {
+                  label: 'Text transformation',
+                  options: [
+                    { key: 'none', text: 'None' },
+                    { key: 'uppercase', text: 'Uppercase' },
+                    { key: 'lowercase', text: 'Lowercase' },
+                    {
+                      key: 'capitalize',
+                      text: 'Capitalise each word'
+                    }
+                  ]
+                })
               ]
             },
-
-            /*
-             * COLOUR
-             */
-
             {
               groupName: 'Colour',
               isCollapsed: false,
-
               groupFields: [
-                PropertyPaneToggle(
-                  'useGradient',
-                  {
-                    label: 'Use gradient',
-
-                    onText: 'Gradient enabled',
-                    offText: 'Plain colour',
-
-                    checked:
-                      this.properties.useGradient
-                  }
-                ),
-
+                PropertyPaneToggle('useGradient', {
+                  label: 'Use gradient',
+                  onText: 'Gradient enabled',
+                  offText: 'Plain colour',
+                  checked: this.properties.useGradient
+                }),
                 ...this._getColourFields()
               ]
             },
-
-            /*
-             * BACKGROUND
-             */
-
             {
               groupName: 'Background',
               isCollapsed: false,
-
-              groupFields:
-                this._getBackgroundFields()
+              groupFields: this._getBackgroundFields()
             },
-
-            /*
-             * LAYOUT
-             */
-
+            {
+              groupName: 'Border & Corners',
+              isCollapsed: false,
+              groupFields: this._getBorderFields()
+            },
             {
               groupName: 'Layout',
               isCollapsed: false,
-
               groupFields: [
                 ...this._getWidthFields(),
 
-                PropertyPaneChoiceGroup(
-                  'textBlockPosition',
-                  {
-                    label: 'Text block position',
-
-                    options: [
-                      {
-                        key: 'left',
-                        text: 'Left',
-
-                        iconProps: {
-                          officeFabricIconFontName:
-                            'AlignLeft'
-                        }
-                      },
-                      {
-                        key: 'centre',
-                        text: 'Centre',
-
-                        iconProps: {
-                          officeFabricIconFontName:
-                            'AlignCenter'
-                        }
-                      },
-                      {
-                        key: 'right',
-                        text: 'Right',
-
-                        iconProps: {
-                          officeFabricIconFontName:
-                            'AlignRight'
-                        }
+                PropertyPaneChoiceGroup('textBlockPosition', {
+                  label: 'Text block position',
+                  options: [
+                    {
+                      key: 'left',
+                      text: 'Left',
+                      iconProps: {
+                        officeFabricIconFontName: 'AlignLeft'
                       }
-                    ]
-                  }
-                ),
-
-                PropertyPaneChoiceGroup(
-                  'textAlignment',
-                  {
-                    label:
-                      'Text alignment within the block',
-
-                    options: [
-                      {
-                        key: 'left',
-                        text: 'Left',
-
-                        iconProps: {
-                          officeFabricIconFontName:
-                            'AlignLeft'
-                        }
-                      },
-                      {
-                        key: 'centre',
-                        text: 'Centre',
-
-                        iconProps: {
-                          officeFabricIconFontName:
-                            'AlignCenter'
-                        }
-                      },
-                      {
-                        key: 'right',
-                        text: 'Right',
-
-                        iconProps: {
-                          officeFabricIconFontName:
-                            'AlignRight'
-                        }
+                    },
+                    {
+                      key: 'centre',
+                      text: 'Centre',
+                      iconProps: {
+                        officeFabricIconFontName: 'AlignCenter'
                       }
-                    ]
-                  }
-                ),
+                    },
+                    {
+                      key: 'right',
+                      text: 'Right',
+                      iconProps: {
+                        officeFabricIconFontName: 'AlignRight'
+                      }
+                    }
+                  ]
+                }),
 
-                PropertyPaneSlider(
-                  'marginTop',
-                  {
-                    label: 'Top margin in pixels',
+                PropertyPaneChoiceGroup('textAlignment', {
+                  label: 'Text alignment within the block',
+                  options: [
+                    {
+                      key: 'left',
+                      text: 'Left',
+                      iconProps: {
+                        officeFabricIconFontName: 'AlignLeft'
+                      }
+                    },
+                    {
+                      key: 'centre',
+                      text: 'Centre',
+                      iconProps: {
+                        officeFabricIconFontName: 'AlignCenter'
+                      }
+                    },
+                    {
+                      key: 'right',
+                      text: 'Right',
+                      iconProps: {
+                        officeFabricIconFontName: 'AlignRight'
+                      }
+                    }
+                  ]
+                }),
 
-                    min: 0,
-                    max: 100,
-                    step: 1,
-                    showValue: true
-                  }
-                ),
+                PropertyPaneSlider('marginTop', {
+                  label: 'Top margin in pixels',
+                  min: 0,
+                  max: 100,
+                  step: 1,
+                  showValue: true
+                }),
 
-                PropertyPaneSlider(
-                  'marginBottom',
-                  {
-                    label: 'Bottom margin in pixels',
-
-                    min: 0,
-                    max: 100,
-                    step: 1,
-                    showValue: true
-                  }
-                )
+                PropertyPaneSlider('marginBottom', {
+                  label: 'Bottom margin in pixels',
+                  min: 0,
+                  max: 100,
+                  step: 1,
+                  showValue: true
+                })
               ]
             }
           ]

@@ -443,3 +443,36 @@ color: #323130 !important;
     padding: 6px;
   }
 }
+/* =========================================
+   TOOLBAR COLOUR ISOLATION
+   ========================================= */
+
+.richTextEditor .toolbar {
+  background-color: #f8f9fa !important;
+  color: #323130 !important;
+  -webkit-text-fill-color: #323130 !important;
+}
+
+.richTextEditor .toolbar .toolbarButton {
+  background-color: transparent;
+  color: #323130 !important;
+  -webkit-text-fill-color: #323130 !important;
+  opacity: 1;
+}
+
+.richTextEditor .toolbar .toolbarButton:hover:not(:disabled) {
+  background-color: #e8edf3;
+}
+
+.richTextEditor .toolbar .toolbarButton.active {
+  background-color: #dbeafe !important;
+  border-color: #0078d4 !important;
+  color: #004578 !important;
+  -webkit-text-fill-color: #004578 !important;
+}
+
+.richTextEditor .toolbar .toolbarButton:disabled {
+  opacity: 0.45;
+  color: #605e5c !important;
+  -webkit-text-fill-color: #605e5c !important;
+}

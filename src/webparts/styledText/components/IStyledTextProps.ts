@@ -24,20 +24,19 @@ export type StyledTextContentMode =
 
 /*
  * Background appearance options.
- *
- * solid:
- *   Uses the existing backgroundColour property.
- *
- * gradient2:
- *   Uses start and end gradient colours.
- *
- * gradient3:
- *   Uses start, middle and end gradient colours.
  */
 export type StyledTextBackgroundType =
   | 'solid'
   | 'gradient2'
   | 'gradient3';
+
+/*
+ * Supported border styles.
+ */
+export type StyledTextBorderStyle =
+  | 'solid'
+  | 'dashed'
+  | 'dotted';
 
 
 export interface IStyledTextProps {
@@ -85,38 +84,44 @@ export interface IStyledTextProps {
 
   // Background
   useBackground: boolean;
-
-  /*
-   * Determines whether the background is
-   * solid, two-colour gradient or
-   * three-colour gradient.
-   */
   backgroundType: StyledTextBackgroundType;
 
-  /*
-   * Existing solid background colour.
-   * Retained for backward compatibility.
-   */
   backgroundColour: string;
 
-  /*
-   * New background gradient properties.
-   * These are independent of the
-   * existing text gradient settings.
-   */
   backgroundGradientStart: string;
   backgroundGradientMiddle: string;
   backgroundGradientEnd: string;
   backgroundGradientAngle: number;
 
-  /*
-   * Shared background appearance settings.
-   * Apply to both solid and gradient modes.
-   */
   backgroundOpacity: number;
   backgroundPaddingHorizontal: number;
   backgroundPaddingVertical: number;
+
+  /*
+   * Shared corner radius for backgrounds
+   * and borders.
+   *
+   * Existing property name retained
+   * for backward compatibility.
+   */
   backgroundBorderRadius: number;
+
+  // Border appearance
+  useBorder: boolean;
+  borderWidth: number;
+  borderColour: string;
+  borderStyle: StyledTextBorderStyle;
+
+  /*
+   * Individual border sides.
+   *
+   * All four default to true in the web-part
+   * configuration to preserve existing borders.
+   */
+  borderTop: boolean;
+  borderRight: boolean;
+  borderBottom: boolean;
+  borderLeft: boolean;
 
   // Spacing
   marginTop: number;

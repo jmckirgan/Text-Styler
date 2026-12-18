@@ -59,7 +59,15 @@
 "backgroundGradientStart": "#173642",
 "backgroundGradientMiddle": "#0078d4",
 "backgroundGradientEnd": "#00a6a6",
-"backgroundGradientAngle": 90
+"backgroundGradientAngle": 90,
+"useBorder": false,
+"borderWidth": 1,
+"borderColour": "#173642",
+"borderStyle": "solid",
+"borderTop": true,
+"borderRight": true,
+"borderBottom": true,
+"borderLeft": true
       }
     }
   ]
